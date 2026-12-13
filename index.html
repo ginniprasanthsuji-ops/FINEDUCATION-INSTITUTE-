@@ -387,8 +387,10 @@ footer{padding:18px 0 18px}
 
 /* Reference-matched premium six-button navigation */
 .app-brand-row .brand{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:9px;position:relative;padding-left:0;padding-bottom:13px;letter-spacing:-.7px}
-.app-brand-row .brand>span:first-child{grid-row:1 / span 2;display:flex;align-items:center;justify-content:center;width:42px;height:42px;color:#ffd21a;font-size:38px;font-weight:900;line-height:1;text-shadow:0 2px 8px #ffbd1645}
-.app-brand-row .brand>span:nth-child(2){grid-column:2;grid-row:1}
+.app-brand-row .brand{grid-template-rows:auto auto}
+.app-brand-row .brand>span:first-child{grid-column:1;grid-row:1 / span 2;display:flex;align-items:center;justify-content:center;width:42px;height:42px;color:#ffd21a;font-size:38px;font-weight:900;line-height:1;text-shadow:0 2px 8px #ffbd1645}
+.app-brand-row .brand>span:nth-child(2){grid-column:2;grid-row:1;color:#fff}
+.app-brand-row .brand>span:nth-child(3){grid-column:2;grid-row:2}
 .app-brand-row .brand-institute{position:absolute;left:51px;bottom:-1px;font-size:9px;letter-spacing:4px;color:#eaf3ff;font-weight:800}
 .app-nav-wrap{background:linear-gradient(180deg,#09274d 0%,#031a37 100%);border-top:1px solid #1f5b91;border-bottom:2px solid #0d5e9d;padding:7px 0 9px}
 .app-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;padding:0}
@@ -477,7 +479,7 @@ footer{padding:18px 0 18px}
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="app-header">
   <div class="container app-brand-row" id="myProfile">
-    <a class="brand" href="#home" aria-label="FINEDUCATION INSTITUTE home"><span class="brand-chart" aria-hidden="true">↗</span>FIN<span>EDUCATION</span><small class="brand-institute">INSTITUTE</small></a>
+    <a class="brand" href="#home" aria-label="FINEDUCATION INSTITUTE home"><span class="brand-chart" aria-hidden="true">↗</span><span class="brand-prefix">FIN</span><span>EDUCATION</span><small class="brand-institute">INSTITUTE</small></a>
     <div class="brand-meta"><span class="arn">ARN: 277739</span><span class="brand-subtitle">INSTITUTE</span></div>
     <img class="header-profile-photo" src="assets/prasanth.jpg" alt="FINEDUCATION profile" onerror="this.style.display='none'">
   </div>
