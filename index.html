@@ -842,16 +842,14 @@ function updateMarketDate(){
 }
 updateMarketDate();
 
-/* Mobile navigation */
-const menuToggle=document.getElementById("menuToggle");
-const navRight=document.getElementById("navRight");
-menuToggle.addEventListener("click",()=>{
-  const open=navRight.classList.toggle("open");
-  menuToggle.setAttribute("aria-expanded",String(open));
+/* Six-tab app navigation */
+const learnDropdown=document.querySelector(".app-tab-dropdown");
+document.addEventListener("click",(event)=>{
+  if(learnDropdown && !learnDropdown.contains(event.target)) learnDropdown.open=false;
 });
-navRight.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{
-  navRight.classList.remove("open");menuToggle.setAttribute("aria-expanded","false");
-}));
+if(learnDropdown){
+  learnDropdown.querySelectorAll(".tab-dropdown-panel a").forEach(link=>link.addEventListener("click",()=>{learnDropdown.open=false;}));
+}
 
 /* Graceful fallback if the daily recommendation image has not been uploaded */
 const dailyImage=document.getElementById("dailyStockImage");
