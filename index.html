@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#102544">
-<meta name="description" content="FINEDUCATION INSTITUTE: financial education, mutual fund information, business accounts support, GST documentation, MIS and cash-flow tools.">
+<meta name="description" content="FINEDUCATION INSTITUTE: financial education, mutual fund information, loan assistance, tax support, insurance and business documentation.">
 <meta property="og:title" content="FINEDUCATION INSTITUTE | Financial & Business Support">
 <meta property="og:description" content="Understand your finances. Organise your business. Explore practical tools and services.">
 <meta property="og:type" content="website">
@@ -179,6 +179,102 @@ footer strong{color:#fff;font-size:17px}
 .status-note{font-size:13px;color:var(--muted);margin-top:10px}.payment-amount{font-size:28px;font-weight:800;color:var(--navy);margin:12px 0}
 @media(max-width:760px){.feature-grid{grid-template-columns:1fr}}
 
+
+/* Compact native-app presentation */
+html{scroll-padding-top:78px;scroll-behavior:smooth}
+section{padding:34px 0}
+section[id]{scroll-margin-top:82px}
+.nav{min-height:62px;padding:8px 0}
+.brand{font-size:23px}
+nav{gap:12px}
+nav a{font-size:12px}
+.hero{padding:42px 0 38px}
+.hero-layout{grid-template-columns:minmax(0,1.2fr) minmax(220px,.8fr);gap:22px}
+h1{font-size:clamp(32px,4.8vw,52px);margin:12px 0 14px}
+.hero p{font-size:15px}
+.hero-card{padding:18px}
+.profile-wrap{padding:12px 0 0}
+.profile{padding:12px 16px;gap:12px}
+.profile img{width:58px;height:58px}
+.profile h2{font-size:18px}
+.section-head{margin-bottom:16px}
+h2{font-size:clamp(23px,3vw,32px);margin:7px 0 10px}
+.intro{font-size:14px}
+.service-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.service-search{max-width:420px}
+.service-accordion{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.service-group{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 18px rgba(16,37,68,.05);overflow:hidden;min-width:0}
+.service-group[open]{grid-column:1/-1}
+.service-group>summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;padding:14px 16px;min-height:68px;color:var(--navy)}
+.service-group>summary::-webkit-details-marker{display:none}
+.group-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#edf4fc;font-size:22px;flex:none}
+.service-group summary strong{display:block;font-size:15px}
+.service-group summary small{display:block;color:var(--muted);font-size:11px}
+.group-chevron{margin-left:auto;font-size:21px;transition:transform .2s}
+.service-group[open] .group-chevron{transform:rotate(180deg)}
+.service-group-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 12px 12px}
+.service-group-grid .card{padding:14px;border-radius:13px;box-shadow:none}
+.service-group-grid .card .icon{width:36px;height:36px;font-size:19px;margin-bottom:8px}
+.service-group-grid .card h3{font-size:15px;margin-bottom:5px}
+.service-group-grid .card p{font-size:12px;margin-bottom:8px}
+.service-group-grid .card a.text-link{font-size:12px}
+.grid{gap:12px;margin-top:18px}
+.card{padding:17px;border-radius:16px}
+.card .icon{width:40px;height:40px;font-size:21px;margin-bottom:10px}
+.card h3{font-size:16px}
+.card p{font-size:13px}
+.two{gap:16px}
+.daily-section{padding:28px 0}
+#futureGoals{padding:28px 0}
+#futureGoals .fg-card{padding:16px;margin-top:12px}
+#futureGoals .fg-grid{gap:10px}
+.sip-research{margin:16px auto!important;padding:16px!important}
+footer{padding-bottom:84px}
+.app-tabs{display:none}
+@media(max-width:760px){
+ body{padding-bottom:76px}
+ header{z-index:40}
+ .nav{min-height:58px}
+ .menu-toggle{display:inline-flex;align-items:center;gap:6px}
+ .nav-right{display:none;position:absolute;top:58px;left:0;right:0;padding:14px 4%;background:var(--navy);box-shadow:0 12px 22px #07132630;align-items:stretch;gap:12px}
+ .nav-right.open{display:flex;flex-direction:column}
+ .nav-right nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .nav-right nav a{padding:9px;background:#ffffff12;border-radius:9px;text-align:center}
+ .actions{display:flex}
+ .hero{padding:30px 0 26px}
+ .hero-layout{grid-template-columns:1fr;gap:12px}
+ .hero-card{padding:14px}
+ .hero-card h3{font-size:19px}
+ .hero-points{grid-template-columns:1fr 1fr;gap:7px}
+ .hero-points li{font-size:11px}
+ .hero p{font-size:14px}
+ .hero-actions .btn{padding:10px 12px;font-size:12px}
+ .profile{max-width:none}
+ section{padding:25px 0}
+ .service-accordion{grid-template-columns:1fr;gap:9px}
+ .service-group[open]{grid-column:auto}
+ .service-group-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .service-group>summary{min-height:58px;padding:10px 12px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .card{padding:13px}
+ .card h3{font-size:14px}
+ .card p{font-size:12px}
+ .two{grid-template-columns:1fr}
+ #futureGoals .fg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app-tabs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));position:fixed;z-index:60;left:0;right:0;bottom:0;padding:7px 3px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);backdrop-filter:blur(16px);border-top:1px solid #dce4ee;box-shadow:0 -5px 18px #10254412}
+ .app-tabs a{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#42516a;text-decoration:none;font-size:9px;line-height:1.1}
+ .app-tabs a span{font-size:17px;line-height:20px;color:var(--navy)}
+ .app-tabs a small{font-size:8px;white-space:nowrap;letter-spacing:-.2px}
+ .app-tabs a:active,.app-tabs a:focus-visible{color:#145da0}
+ .floating-wa,.whatsapp{display:none!important}
+}
+@media(max-width:380px){
+ .app-tabs a small{font-size:7px}
+ .service-group-grid{grid-template-columns:1fr}
+ #futureGoals .fg-grid{grid-template-columns:1fr}
+ .profile img{width:48px;height:48px}
+}
+
 </style>
 
 
@@ -192,9 +288,9 @@ footer strong{color:#fff;font-size:17px}
     <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="navRight">☰ <span class="small" style="color:#fff">Menu</span></button>
     <div class="nav-right" id="navRight">
       <nav aria-label="Main navigation">
-        <a href="#home">Home</a><a href="#services">Services</a><a href="#about">About</a>
-        <a href="#daily-stock-recommendation">Daily Stock</a><a href="#market-updates">Market Updates</a>
-        <a href="#useful-websites">Useful Websites</a><a href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE" target="_blank" rel="noopener noreferrer">Contact</a>
+        <a href="#home">Home</a><a href="#services">Services</a><a href="#market-updates">Resources</a>
+        <a href="#futureGoals">Calculate</a><a href="#market-updates">Learn</a><a href="#sipResearch">Tools</a>
+        <a href="#about">About</a><a href="#help">Help</a><a href="#myProfile">Profile</a>
       </nav>
       <div class="actions">
         <button class="btn secondary" type="button" onclick="openAuth('login')">Login</button>
@@ -251,18 +347,9 @@ footer strong{color:#fff;font-size:17px}
     <div class="service-tools">
       <label for="serviceSearch" class="small" style="font-weight:750;color:var(--navy)">Find a service</label>
       <input id="serviceSearch" class="service-search" type="search" placeholder="Search: mutual funds, GST, accounts…" autocomplete="off" aria-describedby="serviceCount">
-      <span class="service-count" id="serviceCount" aria-live="polite">9 services</span>
+      <span class="service-count" id="serviceCount" aria-live="polite">8 services</span>
     </div>
-    <div class="grid" id="serviceGrid">
-      <article class="card"><div class="icon" aria-hidden="true">📈</div><h3>Mutual Funds</h3><p>Learn about fund categories, risk, costs, time horizon and investment basics.</p><a class="text-link" href="https://wa.me/917794097864?text=I%20want%20to%20enquire%20about%20mutual%20funds" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp →</a></article>
-      <article class="card"><div class="icon" aria-hidden="true">🏦</div><h3>Loan Assistance</h3><p>Understand loan options, common eligibility criteria and document checklists.</p><a class="text-link" href="https://wa.me/917794097864?text=I%20want%20loan%20assistance" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp →</a></article>
-      <article class="card"><div class="icon" aria-hidden="true">🧾</div><h3>ITR & Tax Support</h3><p>Organise income records and understand filing options with qualified support where required.</p><a class="text-link" href="https://wa.me/917794097864?text=I%20need%20ITR%20and%20tax%20support" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp →</a></article>
-      <article class="card"><div class="icon" aria-hidden="true">📒</div><h3>Accounts & Bookkeeping</h3><p>Organise sales, purchases, expenses, invoices and payment records.</p><a class="text-link" href="https://wa.me/917794097864?text=I%20need%20accounts%20and%20bookkeeping%20support" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp →</a></article>
-      <article class="card"><div class="icon" aria-hidden="true">🧮</div><h3>GST Support</h3><p>Invoice and document organisation, record preparation and compliance assistance.</p><a class="text-link" href="https://wa.me/917794097864?text=I%20need%20GST%20support" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp →</a></article>
-      <article class="card"><div class="icon" aria-hidden="true">🛡️</div><h3>Insurance Information</h3><p>Understand policy features, exclusions and key questions before making a decision.</p><a class="text-link" href="https://wa.me/917794097864?text=I%20need%20insurance%20information" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp →</a></article>
-      <article class="card"><div class="icon" aria-hidden="true">📁</div><h3>Business Documentation</h3><p>Organise business records for discussions with banks and authorised professionals.</p><a class="text-link" href="https://wa.me/917794097864?text=I%20need%20business%20documentation%20support" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp →</a></article>
-      <article class="card"><div class="icon" aria-hidden="true">🎓</div><h3>Financial Education</h3><p>Build practical understanding of saving, investing, budgeting and business finance.</p><a class="text-link" href="https://wa.me/917794097864?text=I%20want%20financial%20education" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp →</a></article>
-    </div>
+    <div id="serviceGrid" class="service-accordion"><details class="service-group" open><summary><span class="group-icon">🛡️</span><span><strong>Investments & Protection</strong><small>3 services</small></span><span class="group-chevron">⌄</span></summary><div class="service-group-grid"><article class="card"><div class="icon" aria-hidden="true">📈</div><h3>Mutual Funds</h3><p>Learn about fund categories, risk, costs, time horizon and investment basics.</p><a class="text-link" href="https://wa.me/917794097864?text=I%20want%20to%20enquire%20about%20mutual%20funds" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp →</a></article><article class="card"><div class="icon" aria-hidden="true">🛡️</div><h3>Insurance Information</h3><p>Understand policy features, exclusions and key questions before making a decision.</p><a class="text-link" href="https://wa.me/917794097864?text=I%20need%20insurance%20information" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp →</a></article><article class="card"><div class="icon" aria-hidden="true">🎓</div><h3>Financial Education</h3><p>Build practical understanding of saving, investing, budgeting and business finance.</p><a class="text-link" href="https://wa.me/917794097864?text=I%20want%20financial%20education" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp →</a></article></div></details><details class="service-group" ><summary><span class="group-icon">🧾</span><span><strong>Loans, Tax & Compliance</strong><small>3 services</small></span><span class="group-chevron">⌄</span></summary><div class="service-group-grid"><article class="card"><div class="icon" aria-hidden="true">🏦</div><h3>Loan Assistance</h3><p>Understand loan options, common eligibility criteria and document checklists.</p><a class="text-link" href="https://wa.me/917794097864?text=I%20want%20loan%20assistance" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp →</a></article><article class="card"><div class="icon" aria-hidden="true">🧾</div><h3>ITR & Tax Support</h3><p>Organise income records and understand filing options with qualified support where required.</p><a class="text-link" href="https://wa.me/917794097864?text=I%20need%20ITR%20and%20tax%20support" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp →</a></article><article class="card"><div class="icon" aria-hidden="true">🧮</div><h3>GST Support</h3><p>Invoice and document organisation, record preparation and compliance assistance.</p><a class="text-link" href="https://wa.me/917794097864?text=I%20need%20GST%20support" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp →</a></article></div></details><details class="service-group" ><summary><span class="group-icon">📒</span><span><strong>Business Support</strong><small>2 services</small></span><span class="group-chevron">⌄</span></summary><div class="service-group-grid"><article class="card"><div class="icon" aria-hidden="true">📒</div><h3>Accounts & Bookkeeping</h3><p>Organise sales, purchases, expenses, invoices and payment records.</p><a class="text-link" href="https://wa.me/917794097864?text=I%20need%20accounts%20and%20bookkeeping%20support" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp →</a></article><article class="card"><div class="icon" aria-hidden="true">📁</div><h3>Business Documentation</h3><p>Organise business records for discussions with banks and authorised professionals.</p><a class="text-link" href="https://wa.me/917794097864?text=I%20need%20business%20documentation%20support" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp →</a></article></div></details></div>
     <p class="no-services" id="noServices">No matching service found. Try “GST”, “accounts” or “mutual funds”.</p>
   </div>
 </section>
@@ -347,7 +434,7 @@ footer strong{color:#fff;font-size:17px}
 
 
 
-<section class="light" aria-label="Important disclaimer">
+<section class="light" id="help" aria-label="Important disclaimer">
   <div class="container">
     <div class="notice"><strong>Important Disclaimer:</strong> This website provides general financial education and service information. It does not guarantee investment returns, loan approval, tax outcomes or insurance coverage. Mutual fund investments are subject to market risks. Regulated services will be provided only where the required registrations, qualifications and authorisations are held, or through appropriately authorised professionals. FINEDUCATION INSTITUTE is not an official website of any bank, AMC or government authority.</div>
   </div>
@@ -627,6 +714,19 @@ footer strong{color:#fff;font-size:17px}
   </div>
 </footer>
 
+<nav class="app-tabs" aria-label="Quick app navigation">
+  <a href="#home"><span>⌂</span><small>Home</small></a>
+  <a href="#services"><span>▦</span><small>Services</small></a>
+  <a href="#useful-websites"><span>▤</span><small>Resources</small></a>
+  <a href="#futureGoals"><span>▣</span><small>Calculate</small></a>
+  <a href="#market-updates"><span>◇</span><small>Learn</small></a>
+  <a href="#sipResearch"><span>⚙</span><small>Tools</small></a>
+  <a href="#about"><span>✦</span><small>About</small></a>
+  <a href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE" target="_blank" rel="noopener noreferrer"><span>☎</span><small>Contact</small></a>
+  <a href="#help"><span>?</span><small>Help</small></a>
+  <a href="#myProfile"><span>♙</span><small>Profile</small></a>
+</nav>
+
 <a class="whatsapp" href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE" target="_blank" rel="noopener noreferrer" aria-label="Contact FINEDUCATION INSTITUTE on WhatsApp"><span aria-hidden="true">◉</span> WhatsApp Us</a>
 
 <div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-describedby="authSubtitle">
@@ -691,6 +791,7 @@ if(dailyImage.complete && dailyImage.naturalWidth===0)showDailyFallback();
 /* Search and filter service cards on the page; no external service needed. */
 const serviceSearch=document.getElementById("serviceSearch");
 const serviceCards=[...document.querySelectorAll("#serviceGrid .card")];
+const serviceGroups=[...document.querySelectorAll("#serviceGrid .service-group")];
 const serviceCount=document.getElementById("serviceCount");
 const noServices=document.getElementById("noServices");
 if(serviceSearch){
@@ -702,7 +803,12 @@ if(serviceSearch){
       card.hidden=!match;
       if(match)visible++;
     });
-    serviceCount.textContent=visible+ (visible===1?" service":" services");
+    serviceGroups.forEach(group=>{
+      const groupHasMatch=[...group.querySelectorAll(".card")].some(card=>!card.hidden);
+      group.hidden=!groupHasMatch;
+      if(query && groupHasMatch)group.open=true;
+    });
+    serviceCount.textContent=visible+(visible===1?" service":" services");
     noServices.style.display=visible?"none":"block";
   });
 }
