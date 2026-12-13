@@ -229,17 +229,17 @@ h2{font-size:clamp(23px,3vw,32px);margin:7px 0 10px}
 #futureGoals .fg-card{padding:16px;margin-top:12px}
 #futureGoals .fg-grid{gap:10px}
 .sip-research{margin:16px auto!important;padding:16px!important}
-footer{padding-bottom:84px}
+footer{padding-bottom:24px}
 .app-tabs{display:none}
 @media(max-width:760px){
- body{padding-bottom:76px}
+ body{padding-bottom:0}
  header{z-index:40}
  .nav{min-height:58px}
  .menu-toggle{display:inline-flex;align-items:center;gap:6px}
  .nav-right{display:none;position:absolute;top:58px;left:0;right:0;padding:14px 4%;background:var(--navy);box-shadow:0 12px 22px #07132630;align-items:stretch;gap:12px}
  .nav-right.open{display:flex;flex-direction:column}
- .nav-right nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
- .nav-right nav a{padding:9px;background:#ffffff12;border-radius:9px;text-align:center}
+ .nav-right nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .nav-right nav a{display:flex;align-items:center;gap:9px;padding:11px 12px;background:#ffffff12;border-radius:9px;text-align:left;font-size:13px}.nav-right nav a span{font-weight:650}
  .actions{display:flex}
  .hero{padding:30px 0 26px}
  .hero-layout{grid-template-columns:1fr;gap:12px}
@@ -261,15 +261,15 @@ footer{padding-bottom:84px}
  .card p{font-size:12px}
  .two{grid-template-columns:1fr}
  #futureGoals .fg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .app-tabs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));position:fixed;z-index:60;left:0;right:0;bottom:0;padding:7px 3px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);backdrop-filter:blur(16px);border-top:1px solid #dce4ee;box-shadow:0 -5px 18px #10254412}
- .app-tabs a{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#42516a;text-decoration:none;font-size:9px;line-height:1.1}
- .app-tabs a span{font-size:17px;line-height:20px;color:var(--navy)}
- .app-tabs a small{font-size:8px;white-space:nowrap;letter-spacing:-.2px}
- .app-tabs a:active,.app-tabs a:focus-visible{color:#145da0}
+
+
+
+
+
  .floating-wa,.whatsapp{display:none!important}
 }
 @media(max-width:380px){
- .app-tabs a small{font-size:7px}
+
  .service-group-grid{grid-template-columns:1fr}
  #futureGoals .fg-grid{grid-template-columns:1fr}
  .profile img{width:48px;height:48px}
@@ -287,10 +287,17 @@ footer{padding-bottom:84px}
     <a class="brand" href="#home" aria-label="FINEDUCATION INSTITUTE home">FIN<span>EDUCATION</span></a>
     <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="navRight">☰ <span class="small" style="color:#fff">Menu</span></button>
     <div class="nav-right" id="navRight">
-      <nav aria-label="Main navigation">
-        <a href="#home">Home</a><a href="#services">Services</a><a href="#market-updates">Resources</a>
-        <a href="#futureGoals">Calculate</a><a href="#market-updates">Learn</a><a href="#sipResearch">Tools</a>
-        <a href="#about">About</a><a href="#help">Help</a><a href="#myProfile">Profile</a>
+      <nav aria-label="Main navigation" class="primary-menu">
+        <a href="#home">⌂ <span>Home</span></a>
+        <a href="#services">▦ <span>Services</span></a>
+        <a href="#useful-websites">▤ <span>Resources</span></a>
+        <a href="#futureGoals">▣ <span>Calculate</span></a>
+        <a href="#market-updates">◇ <span>Learn</span></a>
+        <a href="#sipResearch">⚙ <span>Tools</span></a>
+        <a href="#about">✦ <span>About</span></a>
+        <a href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE" target="_blank" rel="noopener noreferrer">☎ <span>Contact</span></a>
+        <a href="#help">? <span>Help</span></a>
+        <a href="#myProfile">♙ <span>Profile</span></a>
       </nav>
       <div class="actions">
         <button class="btn secondary" type="button" onclick="openAuth('login')">Login</button>
@@ -708,24 +715,13 @@ footer{padding-bottom:84px}
   <div class="container">
     <div class="footer-row">
       <div><strong>FINEDUCATION INSTITUTE</strong><p style="margin:5px 0 0">Financial Education • Business Support • Documentation Assistance</p></div>
-      <div class="footer-links"><a href="#services">Services</a><a href="#market-updates">Market Updates</a><a href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE" target="_blank" rel="noopener noreferrer">Contact</a></div>
+
     </div>
     <p style="margin:24px 0 0;border-top:1px solid #ffffff20;padding-top:16px">© <span id="year"></span> FINEDUCATION INSTITUTE. All rights reserved.</p>
   </div>
 </footer>
 
-<nav class="app-tabs" aria-label="Quick app navigation">
-  <a href="#home"><span>⌂</span><small>Home</small></a>
-  <a href="#services"><span>▦</span><small>Services</small></a>
-  <a href="#useful-websites"><span>▤</span><small>Resources</small></a>
-  <a href="#futureGoals"><span>▣</span><small>Calculate</small></a>
-  <a href="#market-updates"><span>◇</span><small>Learn</small></a>
-  <a href="#sipResearch"><span>⚙</span><small>Tools</small></a>
-  <a href="#about"><span>✦</span><small>About</small></a>
-  <a href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE" target="_blank" rel="noopener noreferrer"><span>☎</span><small>Contact</small></a>
-  <a href="#help"><span>?</span><small>Help</small></a>
-  <a href="#myProfile"><span>♙</span><small>Profile</small></a>
-</nav>
+
 
 <a class="whatsapp" href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE" target="_blank" rel="noopener noreferrer" aria-label="Contact FINEDUCATION INSTITUTE on WhatsApp"><span aria-hidden="true">◉</span> WhatsApp Us</a>
 
