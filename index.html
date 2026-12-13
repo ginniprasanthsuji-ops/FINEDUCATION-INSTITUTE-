@@ -423,6 +423,51 @@ footer{padding:18px 0 18px}
  .app-tab small{font-size:8px}
 }
 
+
+/* Professional profile page */
+#professional-profile{padding:22px 0 36px;background:linear-gradient(180deg,#edf6ff 0%,#fff 100%)}
+.profile-shell{overflow:hidden;border:1px solid #d7e5f3;border-radius:22px;background:#fff;box-shadow:0 12px 32px #0b31521a}
+.profile-titlebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 20px;background:linear-gradient(115deg,#08264c,#1265a7);color:#fff}
+.profile-titlebar h2{margin:0;color:#fff;font-size:clamp(20px,3vw,27px)}
+.profile-titlebar p{margin:2px 0 0;color:#dcecff;font-size:12px}
+.profile-main{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center;padding:22px}
+.profile-main-photo{width:142px;height:142px;border-radius:50%;object-fit:cover;border:5px solid #f0c54e;box-shadow:0 5px 20px #12385b25;background:#e8f2fc}
+.profile-main h3{font-size:clamp(21px,3vw,29px);color:#102544;margin:0 0 3px}
+.profile-role{font-weight:700;color:#31577d;margin:0 0 10px}
+.profile-arn{display:inline-flex;padding:7px 14px;border-radius:99px;background:#102f59;color:#fff;border:2px solid #edc34b;font-weight:800}
+.profile-credentials{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.profile-credentials span{padding:7px 11px;border-radius:10px;background:#edf5ff;color:#174a7c;font-weight:750;font-size:13px}
+.profile-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 20px 20px}
+.profile-detail{display:flex;gap:11px;align-items:flex-start;padding:13px;border:1px solid #dbe5ef;border-radius:14px;background:#fbfdff;min-width:0}
+.profile-detail .pd-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:12px;background:#e5f2ff;color:#13518b;font-size:20px}
+.profile-detail strong{display:block;color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+.profile-detail a,.profile-detail b,.profile-detail span{display:block;color:#142b49;font-weight:700;overflow-wrap:anywhere}
+.profile-mission{margin:0 20px 20px;padding:15px 17px;border-radius:15px;background:linear-gradient(100deg,#e5f4ff,#f4f8ff);color:#153b66}
+.profile-mission strong{display:block;margin-bottom:3px}
+.profile-compliance{margin:0 20px 20px;padding:12px 14px;border-left:4px solid #e8bd69;background:#fff9e9;border-radius:8px;color:#66532b;font-size:12px}
+.profile-actions{display:flex;flex-wrap:wrap;gap:9px;padding:0 20px 20px}
+.profile-actions a{display:inline-flex;align-items:center;justify-content:center;padding:10px 15px;border-radius:11px;background:#0e7d55;color:#fff;font-weight:750}
+.profile-actions a.secondary-action{background:#e9f2fc;color:#143c65}
+@media(max-width:600px){
+ #professional-profile{padding:16px 0 26px}
+ .profile-titlebar{padding:14px 15px}
+ .profile-main{grid-template-columns:82px 1fr;gap:12px;padding:15px}
+ .profile-main-photo{width:78px;height:78px;border-width:3px}
+ .profile-main h3{font-size:19px}
+ .profile-role{font-size:12px}
+ .profile-arn{font-size:12px;padding:5px 9px}
+ .profile-credentials span{font-size:11px;padding:6px 8px}
+ .profile-details{gap:8px;padding:0 12px 14px}
+ .profile-detail{gap:7px;padding:10px 8px;border-radius:11px}
+ .profile-detail .pd-icon{flex-basis:30px;height:30px;font-size:16px;border-radius:9px}
+ .profile-detail strong{font-size:9px}
+ .profile-detail a,.profile-detail b,.profile-detail span{font-size:11px;line-height:1.4}
+ .profile-mission{margin:0 12px 12px;padding:12px;font-size:12px}
+ .profile-compliance{margin:0 12px 14px;font-size:11px}
+ .profile-actions{padding:0 12px 14px}
+ .profile-actions a{font-size:12px;padding:9px 12px}
+}
+
 </style>
 
 
@@ -443,7 +488,7 @@ footer{padding:18px 0 18px}
       <a class="app-tab" href="#futureGoals"><span class="tab-icon" aria-hidden="true">▣</span><small>Calculators</small></a>
       <a class="app-tab" href="#market-updates"><span class="tab-icon" aria-hidden="true">▤</span><small>Learn</small></a>
       <a class="app-tab" href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE" target="_blank" rel="noopener noreferrer"><span class="tab-icon" aria-hidden="true">☎</span><small>Contact</small></a>
-      <a class="app-tab" href="#myProfile"><span class="tab-icon" aria-hidden="true">♙</span><small>Profile</small></a>
+      <a class="app-tab" href="#professional-profile"><span class="tab-icon" aria-hidden="true">♙</span><small>Profile</small></a>
     </nav>
   </div>
 </header>
@@ -833,6 +878,41 @@ footer{padding:18px 0 18px}
 </script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<section id="professional-profile" aria-labelledby="profile-heading">
+  <div class="container">
+    <div class="profile-shell">
+      <div class="profile-titlebar">
+        <div><h2 id="profile-heading">My Professional Profile</h2><p>FINEDUCATION INSTITUTE · Financial Services & Education</p></div>
+        <span aria-hidden="true" style="font-size:28px">♙</span>
+      </div>
+      <div class="profile-main">
+        <img class="profile-main-photo" src="assets/prasanth.jpg" alt="FINEDUCATION INSTITUTE profile photograph" onerror="this.style.display='none'">
+        <div>
+          <h3>FINEDUCATION INSTITUTE</h3>
+          <p class="profile-role">Proprietor · Financial Education & Mutual Fund Distribution</p>
+          <span class="profile-arn">AMFI ARN: 277739</span>
+          <div class="profile-credentials">
+            <span>MBA – Finance</span>
+            <span>AMFI-Registered Mutual Fund Distributor</span>
+          </div>
+        </div>
+      </div>
+      <div class="profile-details">
+        <div class="profile-detail"><span class="pd-icon" aria-hidden="true">☎</span><div><strong>Mobile Number</strong><a href="tel:+917794097864">+91 77940 97864</a></div></div>
+        <div class="profile-detail"><span class="pd-icon" aria-hidden="true">✉</span><div><strong>Email</strong><a href="mailto:ginniprasanthsuji@gmail.com">ginniprasanthsuji@gmail.com</a></div></div>
+        <div class="profile-detail"><span class="pd-icon" aria-hidden="true">⌖</span><div><strong>Address</strong><b>Meghavaram Village, Seethapuram Post, Tekkali, Andhra Pradesh – 532201</b></div></div>
+        <div class="profile-detail"><span class="pd-icon" aria-hidden="true">▤</span><div><strong>Professional Focus</strong><b>Mutual Fund Distribution, Financial Education, Financial Awareness & Business Support</b></div></div>
+      </div>
+      <div class="profile-mission"><strong>Our Mission</strong>To provide clear, practical and responsible financial education and support to individuals and small businesses.</div>
+      <div class="profile-compliance"><strong>Registration & service disclosure:</strong> ARN 277739 identifies an AMFI-registered Mutual Fund Distributor. It is not a SEBI Research Analyst registration or SEBI Investment Adviser registration. Research Analyst services or titles are not represented here.</div>
+      <div class="profile-actions">
+        <a href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE" target="_blank" rel="noopener noreferrer">Contact on WhatsApp</a>
+        <a class="secondary-action" href="mailto:ginniprasanthsuji@gmail.com">Send Email</a>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
 
 <a class="floating-wa" href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE.%20I%20would%20like%20to%20enquire%20about%20your%20services." target="_blank" rel="noopener noreferrer" aria-label="Chat with FINEDUCATION INSTITUTE on WhatsApp">◉ <span>WhatsApp Us</span></a>
