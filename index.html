@@ -384,6 +384,45 @@ footer{padding:18px 0 18px}
 @media(min-width:761px){.service-group-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.service-card .service-photo{height:165px}}
 @media(max-width:420px){.service-group-grid{gap:10px;padding:0 10px 10px}.service-card .service-photo{height:112px}.service-card h3{font-size:13px!important;padding:10px 10px 4px}.service-card p{font-size:10px!important;padding:0 10px 8px}.service-card .text-link{margin:0 9px 9px;padding:8px 9px;font-size:10px}}
 
+
+/* Reference-matched premium six-button navigation */
+.app-brand-row .brand{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:9px;position:relative;padding-left:0;padding-bottom:13px;letter-spacing:-.7px}
+.app-brand-row .brand>span:first-child{grid-row:1 / span 2;display:flex;align-items:center;justify-content:center;width:42px;height:42px;color:#ffd21a;font-size:38px;font-weight:900;line-height:1;text-shadow:0 2px 8px #ffbd1645}
+.app-brand-row .brand>span:nth-child(2){grid-column:2;grid-row:1}
+.app-brand-row .brand-institute{position:absolute;left:51px;bottom:-1px;font-size:9px;letter-spacing:4px;color:#eaf3ff;font-weight:800}
+.app-nav-wrap{background:linear-gradient(180deg,#09274d 0%,#031a37 100%);border-top:1px solid #1f5b91;border-bottom:2px solid #0d5e9d;padding:7px 0 9px}
+.app-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;padding:0}
+.app-tab,.app-tab:visited{min-height:72px;padding:7px 3px 6px;border:1px solid #168de0;border-radius:17px;background:linear-gradient(155deg,#1265a7 0%,#073568 58%,#05254d 100%);box-shadow:inset 0 1px 0 #ffffff35,0 4px 10px #00142b70;color:#fff;text-decoration:none;transition:transform .16s ease,box-shadow .16s ease}
+.app-tab:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #ffffff55,0 7px 14px #00142b85}
+.app-tab .tab-icon{font-size:25px;line-height:27px;font-weight:800;color:#f4f8ff;text-shadow:0 1px 3px #001b3b}
+.app-tab small{font-size:clamp(9px,1.15vw,12px);font-weight:800;letter-spacing:-.15px;color:#f5f8ff}
+.app-tab.active,.app-tab.active:visited,.app-tab[aria-current="page"]{background:linear-gradient(150deg,#ffe94c 0%,#ffc51a 58%,#f2a900 100%);border:2px solid #fff0a2;box-shadow:inset 0 1px 0 #ffffffb0,0 4px 12px #f5b60055;color:#06244a}
+.app-tab.active .tab-icon,.app-tab.active small,.app-tab[aria-current="page"] .tab-icon,.app-tab[aria-current="page"] small{color:#06244a;text-shadow:none}
+.app-tab:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.app-tab-dropdown{display:none!important}
+@media(max-width:760px){
+ .app-brand-row{min-height:72px;padding:7px 0}
+ .app-brand-row .brand{font-size:clamp(17px,5vw,22px);padding-bottom:12px;column-gap:6px}
+ .app-brand-row .brand>span:first-child{width:31px;height:35px;font-size:31px}
+ .app-brand-row .brand-institute{left:37px;font-size:7px;letter-spacing:3px}
+ .brand-meta .arn{font-size:10px;padding:5px 8px;white-space:nowrap}
+ .header-profile-photo{width:40px;height:40px}
+ .app-nav-wrap{padding:6px 0 8px}
+ .app-nav{gap:5px;padding:0 2px}
+ .app-tab{min-height:64px;border-radius:14px;padding:6px 1px}
+ .app-tab .tab-icon{font-size:22px;line-height:25px}
+ .app-tab small{font-size:clamp(8px,2.35vw,10px);letter-spacing:-.35px}
+}
+@media(max-width:360px){
+ .app-brand-row{gap:4px}
+ .app-brand-row .brand{font-size:16px}
+ .brand-meta .arn{font-size:9px;padding:4px 6px}
+ .header-profile-photo{width:34px;height:34px}
+ .app-nav{gap:3px}
+ .app-tab{min-height:58px;border-radius:11px}
+ .app-tab small{font-size:8px}
+}
+
 </style>
 
 
@@ -393,27 +432,18 @@ footer{padding:18px 0 18px}
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="app-header">
   <div class="container app-brand-row" id="myProfile">
-    <a class="brand" href="#home" aria-label="FINEDUCATION INSTITUTE home">FIN<span>EDUCATION</span></a>
+    <a class="brand" href="#home" aria-label="FINEDUCATION INSTITUTE home"><span class="brand-chart" aria-hidden="true">↗</span>FIN<span>EDUCATION</span><small class="brand-institute">INSTITUTE</small></a>
     <div class="brand-meta"><span class="arn">ARN: 277739</span><span class="brand-subtitle">INSTITUTE</span></div>
     <img class="header-profile-photo" src="assets/prasanth.jpg" alt="FINEDUCATION profile" onerror="this.style.display='none'">
   </div>
   <div class="app-nav-wrap">
     <nav aria-label="Main navigation" class="app-nav container">
-      <a class="app-tab active" href="#home"><span aria-hidden="true">⌂</span><small>Home</small></a>
-      <a class="app-tab" href="#services"><span aria-hidden="true">▦</span><small>Services</small></a>
-      <a class="app-tab" href="#futureGoals"><span aria-hidden="true">▣</span><small>Calculators</small></a>
-      <details class="app-tab app-tab-dropdown">
-        <summary><span aria-hidden="true">◇</span><small>Learn</small><span class="tab-caret">⌄</span></summary>
-        <div class="tab-dropdown-panel">
-          <a href="#market-updates">Market Updates</a>
-          <a href="#useful-websites">Financial Resources</a>
-          <a href="#sipResearch">SIP Research & Tools</a>
-          <a href="#about">About Institute</a>
-          <a href="#help">Legal & Help</a>
-        </div>
-      </details>
-      <a class="app-tab" href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">☎</span><small>Contact</small></a>
-      <a class="app-tab" href="#myProfile"><span aria-hidden="true">♙</span><small>Profile</small></a>
+      <a class="app-tab active" href="#home"><span class="tab-icon" aria-hidden="true">⌂</span><small>Home</small></a>
+      <a class="app-tab" href="#services"><span class="tab-icon" aria-hidden="true">▦</span><small>Services</small></a>
+      <a class="app-tab" href="#futureGoals"><span class="tab-icon" aria-hidden="true">▣</span><small>Calculators</small></a>
+      <a class="app-tab" href="#market-updates"><span class="tab-icon" aria-hidden="true">▤</span><small>Learn</small></a>
+      <a class="app-tab" href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE" target="_blank" rel="noopener noreferrer"><span class="tab-icon" aria-hidden="true">☎</span><small>Contact</small></a>
+      <a class="app-tab" href="#myProfile"><span class="tab-icon" aria-hidden="true">♙</span><small>Profile</small></a>
     </nav>
   </div>
 </header>
