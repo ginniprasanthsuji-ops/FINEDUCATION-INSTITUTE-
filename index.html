@@ -275,6 +275,98 @@ footer{padding-bottom:24px}
  .profile img{width:48px;height:48px}
 }
 
+
+/* Six-tab compact app shell */
+html{scroll-padding-top:118px}
+section{padding:26px 0}
+section[id]{scroll-margin-top:118px}
+.app-header{position:sticky;top:0;z-index:40;background:#102544;color:#fff;box-shadow:0 5px 20px #07132620}
+.app-brand-row{min-height:68px;display:flex;align-items:center;gap:12px;padding:8px 0}
+.app-brand-row .brand{font-size:clamp(20px,4vw,27px);line-height:1}
+.brand-meta{display:flex;align-items:center;gap:8px;margin-left:auto}
+.brand-meta .arn{margin:0;background:#ffffff16;border:1px solid #ffffff55;color:#f5d99d;padding:5px 10px}
+.brand-subtitle{font-size:10px;letter-spacing:2px;color:#dce5f0;font-weight:800}
+.header-profile-photo{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #e8bd69;background:#fff}
+.app-nav-wrap{background:#17375f;border-top:1px solid #ffffff20}
+.app-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:6px 0}
+.app-tab{position:relative;display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:48px;border-radius:11px;color:#edf2f8;font-size:12px;font-weight:700;text-decoration:none}
+.app-tab>span,.app-tab summary>span:first-child{font-size:18px;line-height:20px}
+.app-tab small{font-size:10px;white-space:nowrap}
+.app-tab.active,.app-tab:focus-visible{background:#e8bd69;color:#102544}
+.app-tab-dropdown{list-style:none}
+.app-tab-dropdown summary{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;list-style:none;min-height:48px}
+.app-tab-dropdown summary::-webkit-details-marker{display:none}
+.app-tab-dropdown[open]{background:#e8bd69;color:#102544}
+.app-tab-dropdown .tab-caret{position:absolute;right:6px;top:2px;font-size:11px!important}
+.tab-dropdown-panel{position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);min-width:210px;padding:7px;background:#fff;color:#102544;border:1px solid #dce4ee;border-radius:13px;box-shadow:0 14px 35px #07132635;z-index:55}
+.tab-dropdown-panel a{display:block;padding:10px 12px;border-radius:8px;color:#102544;font-size:13px;font-weight:650}
+.tab-dropdown-panel a:hover{background:#f0f5fb}
+.profile-wrap{display:none!important}
+.hero{padding:32px 0 28px}
+.hero-layout{grid-template-columns:1fr;gap:12px}
+.hero-card{display:none}
+.hero-note{margin-top:12px!important}
+.hero-actions{margin-top:16px}
+#services .section-head{margin-bottom:10px}
+#services .section-head h2{font-size:25px}
+#services .intro{font-size:13px;margin-bottom:8px}
+.service-tools{margin:12px 0 6px}
+.service-accordion{margin-top:10px}
+.service-group>summary{min-height:54px;padding:9px 12px}
+.service-group-grid .card{padding:12px}
+.service-group-grid .card p{display:none}
+#about .two{gap:12px}
+#about .card{padding:14px}
+.daily-section{padding:18px 0}
+.daily-section .intro,.daily-section .small{font-size:12px}
+.market-post{padding:14px}
+#useful-websites .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#useful-websites .card{padding:13px}
+#useful-websites .card p{display:none}
+#futureGoals{padding:24px 0!important}
+#futureGoals .fg-card{padding:14px;margin-top:10px}
+#futureGoals .fg-note{font-size:12px}
+.sip-research{margin:12px auto!important;padding:14px!important}
+.legal-details{margin:16px auto 0;width:min(1140px,92%);border-top:1px solid #ffffff25;padding-top:12px;color:#d4dce7}
+.legal-details summary{cursor:pointer;font-weight:700;color:#f5d99d}
+.legal-content{padding:12px 0 0;font-size:12px;color:#c7d2e0}
+.legal-content p{margin:0 0 9px}
+footer{padding:18px 0 18px}
+@media(max-width:760px){
+ html{scroll-padding-top:112px}
+ section{padding:20px 0}
+ section[id]{scroll-margin-top:112px}
+ .app-brand-row{min-height:62px;gap:7px}
+ .app-brand-row .brand{font-size:20px}
+ .brand-meta .arn{font-size:10px;padding:4px 7px}
+ .brand-subtitle{display:none}
+ .header-profile-photo{width:36px;height:36px}
+ .app-nav{gap:3px;padding:5px 2px}
+ .app-tab,.app-tab-dropdown summary{min-height:44px}
+ .app-tab small{font-size:9px;letter-spacing:-.25px}
+ .app-tab>span,.app-tab summary>span:first-child{font-size:17px}
+ .tab-dropdown-panel{left:auto;right:-42px;transform:none;min-width:190px}
+ .hero{padding:25px 0 22px}
+ .hero-layout{grid-template-columns:1fr}
+ h1{font-size:34px;line-height:1.08;margin:12px 0}
+ .hero p{font-size:13px;margin-bottom:10px}
+ .hero-note{font-size:11px!important}
+ .hero-actions .btn{font-size:12px;padding:9px 11px}
+ .profile-wrap{display:none!important}
+ .service-accordion{grid-template-columns:1fr}
+ .service-group-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #useful-websites .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .daily-card{min-height:80px;margin:12px auto}
+ .market-posts{grid-template-columns:1fr}
+ .floating-wa,.whatsapp{display:none!important}
+}
+@media(max-width:360px){
+ .app-brand-row .brand{font-size:18px}
+ .brand-meta .arn{font-size:9px}
+ .header-profile-photo{width:32px;height:32px}
+ .app-tab small{font-size:8px}
+}
+
 </style>
 
 
@@ -282,40 +374,34 @@ footer{padding-bottom:24px}
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<header>
-  <div class="container nav">
+<header class="app-header">
+  <div class="container app-brand-row" id="myProfile">
     <a class="brand" href="#home" aria-label="FINEDUCATION INSTITUTE home">FIN<span>EDUCATION</span></a>
-    <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="navRight">☰ <span class="small" style="color:#fff">Menu</span></button>
-    <div class="nav-right" id="navRight">
-      <nav aria-label="Main navigation" class="primary-menu">
-        <a href="#home">⌂ <span>Home</span></a>
-        <a href="#services">▦ <span>Services</span></a>
-        <a href="#useful-websites">▤ <span>Resources</span></a>
-        <a href="#futureGoals">▣ <span>Calculate</span></a>
-        <a href="#market-updates">◇ <span>Learn</span></a>
-        <a href="#sipResearch">⚙ <span>Tools</span></a>
-        <a href="#about">✦ <span>About</span></a>
-        <a href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE" target="_blank" rel="noopener noreferrer">☎ <span>Contact</span></a>
-        <a href="#help">? <span>Help</span></a>
-        <a href="#myProfile">♙ <span>Profile</span></a>
-      </nav>
-      <div class="actions">
-        <button class="btn secondary" type="button" onclick="openAuth('login')">Login</button>
-        <button class="btn primary" type="button" onclick="openAuth('signup')">Sign Up</button>
-      </div>
-    </div>
+    <div class="brand-meta"><span class="arn">ARN: 277739</span><span class="brand-subtitle">INSTITUTE</span></div>
+    <img class="header-profile-photo" src="assets/prasanth.jpg" alt="FINEDUCATION profile" onerror="this.style.display='none'">
+  </div>
+  <div class="app-nav-wrap">
+    <nav aria-label="Main navigation" class="app-nav container">
+      <a class="app-tab active" href="#home"><span aria-hidden="true">⌂</span><small>Home</small></a>
+      <a class="app-tab" href="#services"><span aria-hidden="true">▦</span><small>Services</small></a>
+      <a class="app-tab" href="#futureGoals"><span aria-hidden="true">▣</span><small>Calculators</small></a>
+      <details class="app-tab app-tab-dropdown">
+        <summary><span aria-hidden="true">◇</span><small>Learn</small><span class="tab-caret">⌄</span></summary>
+        <div class="tab-dropdown-panel">
+          <a href="#market-updates">Market Updates</a>
+          <a href="#useful-websites">Financial Resources</a>
+          <a href="#sipResearch">SIP Research & Tools</a>
+          <a href="#about">About Institute</a>
+          <a href="#help">Legal & Help</a>
+        </div>
+      </details>
+      <a class="app-tab" href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">☎</span><small>Contact</small></a>
+      <a class="app-tab" href="#myProfile"><span aria-hidden="true">♙</span><small>Profile</small></a>
+    </nav>
   </div>
 </header>
 
-<div class="profile-wrap container" id="myProfile">
-  <div class="profile">
-    <img src="assets/prasanth.jpg" alt="Ginni Prasanth Reddy profile photo" onerror="this.style.display='none'">
-    <div>
-      <h2>Ginni Prasanth Reddy</h2>
-      <p>AMFI-Registered Mutual Fund Distributor</p>
-      <span class="arn">ARN: 277739</span>
-    </div>
-  </div>
+
 </div>
 
 <main id="main">
@@ -430,7 +516,7 @@ footer{padding-bottom:24px}
       <article class="card"><div class="icon">💳</div><h3>BankSathi</h3><p>Financial products and partner service information.</p><a class="text-link" href="https://banksathi.com/" target="_blank" rel="noopener noreferrer">Open BankSathi →</a></article>
       <article class="card"><div class="icon">🛡️</div><h3>Turtlemint</h3><p>Insurance information and available insurance services.</p><a class="text-link" href="https://www.turtlemint.com/" target="_blank" rel="noopener noreferrer">Open Turtlemint →</a></article>
     </div>
-    <p class="small resources-note">External websites are independently operated by their respective organisations. FINEDUCATION INSTITUTE does not represent these organisations unless an authorised relationship exists.</p>
+    
   </div>
 </section>
 
@@ -441,11 +527,7 @@ footer{padding-bottom:24px}
 
 
 
-<section class="light" id="help" aria-label="Important disclaimer">
-  <div class="container">
-    <div class="notice"><strong>Important Disclaimer:</strong> This website provides general financial education and service information. It does not guarantee investment returns, loan approval, tax outcomes or insurance coverage. Mutual fund investments are subject to market risks. Regulated services will be provided only where the required registrations, qualifications and authorisations are held, or through appropriately authorised professionals. FINEDUCATION INSTITUTE is not an official website of any bank, AMC or government authority.</div>
-  </div>
-</section>
+
 
 <style>
 #futureGoals{background:#f4f7fb;padding:55px 0}
@@ -719,6 +801,7 @@ footer{padding-bottom:24px}
     </div>
     <p style="margin:24px 0 0;border-top:1px solid #ffffff20;padding-top:16px">© <span id="year"></span> FINEDUCATION INSTITUTE. All rights reserved.</p>
   </div>
+<details class="legal-details" id="help"><summary>Legal information & disclaimers</summary><div class="legal-content"><p><strong>Important Disclaimer:</strong> This website provides general financial education and service information. It does not guarantee investment returns, loan approval, tax outcomes or insurance coverage. Mutual fund investments are subject to market risks. Regulated services will be provided only where the required registrations, qualifications and authorisations are held, or through appropriately authorised professionals. FINEDUCATION INSTITUTE is not an official website of any bank, AMC or government authority.</p><p>External websites are independently operated by their respective organisations. FINEDUCATION INSTITUTE does not represent these organisations unless an authorised relationship exists.</p></div></details>
 </footer>
 
 
