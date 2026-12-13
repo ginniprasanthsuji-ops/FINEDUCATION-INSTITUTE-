@@ -194,7 +194,7 @@ footer strong{color:#fff;font-size:17px}
       <nav aria-label="Main navigation">
         <a href="#home">Home</a><a href="#services">Services</a><a href="#about">About</a>
         <a href="#daily-stock-recommendation">Daily Stock</a><a href="#market-updates">Market Updates</a>
-        <a href="#useful-websites">Useful Websites</a><a href="#faq">FAQs</a><a href="#contact">Contact</a>
+        <a href="#useful-websites">Useful Websites</a><a href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE" target="_blank" rel="noopener noreferrer">Contact</a>
       </nav>
       <div class="actions">
         <button class="btn secondary" type="button" onclick="openAuth('login')">Login</button>
@@ -274,7 +274,7 @@ footer strong{color:#fff;font-size:17px}
       <h2>Financial Knowledge. Practical Business Support.</h2>
       <p>FINEDUCATION INSTITUTE aims to make financial concepts easier to understand and help individuals and small businesses organise information and records.</p>
       <p><strong>Service area:</strong> Tekkali, Andhra Pradesh, India</p>
-      <a class="btn primary" href="#contact">Talk to Us →</a>
+      <a class="btn primary" href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE" target="_blank" rel="noopener noreferrer">Talk to Us →</a>
     </div>
     <div class="card">
       <div class="icon" aria-hidden="true">✦</div>
@@ -341,89 +341,11 @@ footer strong{color:#fff;font-size:17px}
 </section>
 
 
-<section id="client-tools" class="light">
-  <div class="container">
-    <div class="kicker">Client tools</div>
-    <h2>AI Reply Helper & Secure Payments</h2>
-    <p class="intro">Create a professional English reply from your notes, send a structured enquiry, or continue to your official payment link.</p>
-    <div class="feature-grid">
-      <div class="feature-panel" id="ai-reply-helper">
-        <div class="icon" aria-hidden="true">✍️</div><h3>English Reply Assistant</h3>
-        <p>Write what you want to say in Telugu or simple English. This starter version creates ready-to-edit business replies in your browser.</p>
-        <label for="replyType">Reply category</label>
-        <select id="replyType"><option value="general">General enquiry</option><option value="mutualfund">Mutual funds</option><option value="financial">Financial education</option><option value="gst">GST / Tax support</option><option value="accounts">Accounts / Bookkeeping</option><option value="loan">Loan enquiry</option><option value="followup">Follow-up message</option></select>
-        <label for="customerMessage">Customer's message (optional)</label><textarea id="customerMessage" placeholder="Paste the customer's WhatsApp message here"></textarea>
-        <label for="replyIntent">What do you want to tell them?</label><textarea id="replyIntent" placeholder="Type your idea in Telugu or English. Example: investment goal, monthly amount, time period అడగాలి"></textarea>
-        <button class="btn primary" type="button" id="generateReply">Create English Reply</button>
-        <div class="reply-output" id="replyOutput" aria-live="polite">Your suggested reply will appear here.</div>
-        <button class="btn secondary" type="button" id="copyReply">Copy Reply</button>
-        <button class="btn secondary" type="button" id="sendReplyWhatsApp">Open WhatsApp with Reply</button>
-        <p class="status-note">Note: this browser-only helper uses templates, not a connected AI model. Do not paste PAN, passwords, OTPs, bank credentials or sensitive customer information.</p>
-      </div>
-      <div class="feature-panel" id="payment-section">
-        <div class="icon" aria-hidden="true">🔒</div><h3>Pay for a Service</h3>
-        <p>Use the official payment link issued from your payment provider's merchant dashboard. Never enter card or UPI credentials directly on this website.</p>
-        <label for="paymentPurpose">Payment purpose</label>
-        <select id="paymentPurpose"><option>Business service fee</option><option>Financial education session</option><option>Bookkeeping support</option><option>Other agreed service</option></select>
-        <label for="paymentAmount">Amount (₹)</label><input id="paymentAmount" type="number" min="1" step="1" placeholder="Enter agreed amount">
-        <button class="btn primary" type="button" id="payNowButton">Continue to Secure Payment</button>
-        <p class="status-note" id="paymentStatus" aria-live="polite">Payment link setup required before this button can redirect. Please confirm the service and amount with us first.</p>
-        <p class="small">The payment button will not claim payment success. Actual payment status, receipts and refunds must be checked in the payment provider's dashboard.</p>
-      </div>
-      <div class="feature-panel" id="customer-enquiry">
-        <div class="icon" aria-hidden="true">📋</div><h3>Customer Enquiry Form</h3>
-        <p>Collect the basic information needed to start a conversation. Submitting opens WhatsApp with the enquiry pre-filled.</p>
-        <form id="enquiryForm">
-          <label for="enquiryName">Name</label><input id="enquiryName" autocomplete="name" required placeholder="Customer name">
-          <label for="enquiryPhone">Mobile number</label><input id="enquiryPhone" type="tel" autocomplete="tel" required placeholder="Contact number">
-          <label for="enquiryService">Service needed</label><select id="enquiryService"><option>Mutual Funds Information</option><option>Financial Education</option><option>GST / Tax Support</option><option>Accounts & Bookkeeping</option><option>Loan Information</option><option>Insurance Information</option><option>Business Documentation</option><option>Other</option></select>
-          <label for="enquiryDetails">Brief details</label><textarea id="enquiryDetails" placeholder="What help do you need? Do not include sensitive financial details."></textarea>
-          <button class="btn primary" type="submit">Send Enquiry via WhatsApp</button>
-        </form>
-        <p class="status-note">This static website does not store or email enquiries. The details are passed to WhatsApp for you to review and send.</p>
-      </div>
-      <div class="feature-panel">
-        <div class="icon" aria-hidden="true">⚙️</div><h3>Before Launch: Required Setup</h3>
-        <ul><li>Set a real Razorpay/Cashfree payment link in the website configuration.</li><li>For genuine AI-generated replies, connect a secure backend/API; never put an AI secret key in HTML or GitHub.</li><li>For storing enquiries, add a secure server or trusted form service and a privacy notice.</li><li>Test all links on mobile before announcing the website.</li></ul>
-      </div>
-    </div>
-  </div>
-</section>
 
-<section class="light" id="faq">
-  <div class="container">
-    <div class="kicker">Quick Answers</div>
-    <h2>Frequently Asked Questions</h2>
-    <p class="intro">A few things to know before you contact us.</p>
-    <div class="faq-list">
-      <details><summary>Can you guarantee mutual fund returns?</summary><p>No. Mutual fund investments are subject to market risks. Returns are not guaranteed, and investment choices should reflect your goals, time horizon and risk tolerance.</p></details>
-      <details><summary>How do I ask about your service fees?</summary><p>Send an enquiry through WhatsApp with the service you need. The scope, documents and applicable fee should be confirmed before work begins.</p></details>
-      <details><summary>Can you help organise business accounts?</summary><p>We can discuss record organisation, bookkeeping support, cash-flow tracking and basic MIS needs. The exact scope depends on your business and the service agreed.</p></details>
-      <details><summary>Is this website a live stock-tip or price service?</summary><p>No. Market education content may be informational and can be delayed. Always verify current information from reliable sources before making financial decisions.</p></details>
-      <details><summary>Can I send sensitive documents on WhatsApp?</summary><p>Please do not send passwords, OTPs, full bank credentials or other highly sensitive information in an initial enquiry. Ask us about an appropriate document-sharing method first.</p></details>
-      <details><summary>How do I get started?</summary><p>Choose a service, use the WhatsApp enquiry link and briefly explain what you need. We can then clarify the next steps.</p></details>
-    </div>
-  </div>
-</section>
 
-<section class="contact-section" id="contact">
-  <div class="container two">
-    <div>
-      <div class="kicker">Contact Us</div>
-      <h2>Let's Discuss Your Requirements</h2>
-      <p class="intro">Tell us what kind of financial or business support you need. We’ll help clarify the next steps and the applicable service scope.</p>
-      <p><strong>Location:</strong> Tekkali, Andhra Pradesh, India</p>
-      <p><strong>WhatsApp:</strong> +91 77940 97864</p>
-      <a class="btn primary" href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE" target="_blank" rel="noopener noreferrer">Message on WhatsApp →</a>
-    </div>
-    <div class="contact-panel">
-      <div class="kicker" style="color:var(--gold-2)">For small businesses</div>
-      <h2>Bring clarity to your business records.</h2>
-      <p>Discuss accounts, invoice records, GST document organisation and cash-flow reporting support.</p>
-      <a class="btn primary" href="https://wa.me/917794097864?text=I%20want%20to%20discuss%20business%20support" target="_blank" rel="noopener noreferrer">Enquire About Business Support →</a>
-    </div>
-  </div>
-</section>
+
+
+
 
 <section class="light" aria-label="Important disclaimer">
   <div class="container">
@@ -699,7 +621,7 @@ footer strong{color:#fff;font-size:17px}
   <div class="container">
     <div class="footer-row">
       <div><strong>FINEDUCATION INSTITUTE</strong><p style="margin:5px 0 0">Financial Education • Business Support • Documentation Assistance</p></div>
-      <div class="footer-links"><a href="#services">Services</a><a href="#market-updates">Market Updates</a><a href="#contact">Contact</a></div>
+      <div class="footer-links"><a href="#services">Services</a><a href="#market-updates">Market Updates</a><a href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE" target="_blank" rel="noopener noreferrer">Contact</a></div>
     </div>
     <p style="margin:24px 0 0;border-top:1px solid #ffffff20;padding-top:16px">© <span id="year"></span> FINEDUCATION INSTITUTE. All rights reserved.</p>
   </div>
@@ -853,77 +775,7 @@ async function loadMarketUpdates(){
 loadMarketUpdates();
 
 
-/* Client tools configuration. Replace PAYMENT_LINK with your real merchant payment link. */
-const FINEDUCATION_CONFIG = {
-  whatsappNumber: "917794097864",
-  paymentLink: "", // Example: https://rzp.io/l/your-real-link — add only a real provider-issued link.
-  aiBackendEndpoint: "" // Optional secure backend URL; never put an API secret in this file.
-};
-const replyTypeEl=document.getElementById("replyType");
-const replyIntentEl=document.getElementById("replyIntent");
-const customerMessageEl=document.getElementById("customerMessage");
-const replyOutputEl=document.getElementById("replyOutput");
-function buildReplyTemplate(category, intent, customerMessage){
-  const opening="Hello! Thank you for contacting FINEDUCATION INSTITUTE.";
-  const close="Please let me know if you have any questions. Regards, FINEDUCATION INSTITUTE.";
-  const safeIntent=intent.trim();
-  const templates={
-    general:"Thank you for your enquiry. I will be happy to understand your requirements and explain the available support.",
-    mutualfund:"I will be happy to discuss mutual fund information with you. Please share your investment goal, approximate investment amount and time horizon so I can understand your requirements. Mutual fund investments are subject to market risks, and returns are not guaranteed.",
-    financial:"I would be happy to help you understand the financial concepts step by step. Please tell me which topic you would like to learn about first.",
-    gst:"I can discuss your GST or tax-support requirements and help clarify the documents and scope involved. Final filing or tax advice will depend on your records and the applicable rules.",
-    accounts:"I would be happy to understand your bookkeeping and business-record requirements. Please tell me your business type and what support you need, such as expense tracking, cash-flow reporting or record organisation.",
-    loan:"Thank you for your loan enquiry. Please share the type of loan you are exploring and the approximate amount. Approval, interest rates and eligibility are determined by the lender and cannot be guaranteed.",
-    followup:"Hello! I am following up on our earlier conversation. Please let me know if you need any further information or would like to discuss the next steps."
-  };
-  let body=templates[category]||templates.general;
-  if(safeIntent) body += "\n\nAdditional message: "+safeIntent;
-  if(customerMessage.trim()) body += "\n\nRegarding your message, thank you for sharing the details. I will review your query and guide you on the appropriate next steps.";
-  return opening+"\n\n"+body+"\n\n"+close;
-}
-document.getElementById("generateReply").addEventListener("click",async()=>{
-  const intent=replyIntentEl.value||""; const customer=customerMessageEl.value||"";
-  if(FINEDUCATION_CONFIG.aiBackendEndpoint){
-    replyOutputEl.textContent="Generating reply…";
-    try{
-      const response=await fetch(FINEDUCATION_CONFIG.aiBackendEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({category:replyTypeEl.value,intent,customerMessage:customer})});
-      if(!response.ok) throw new Error("Backend unavailable");
-      const data=await response.json();
-      replyOutputEl.textContent=data.reply||"No reply returned. Please try again.";
-      return;
-    }catch(error){replyOutputEl.textContent="AI backend is unavailable. A template reply is shown instead.\n\n"+buildReplyTemplate(replyTypeEl.value,intent,customer);return;}
-  }
-  replyOutputEl.textContent=buildReplyTemplate(replyTypeEl.value,intent,customer);
-});
-document.getElementById("copyReply").addEventListener("click",async()=>{
-  const text=replyOutputEl.textContent;
-  try{await navigator.clipboard.writeText(text);alert("Reply copied. Paste it into WhatsApp after reviewing.");}
-  catch(error){const range=document.createRange();range.selectNodeContents(replyOutputEl);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);alert("Select the highlighted reply and copy it manually.");}
-});
-document.getElementById("sendReplyWhatsApp").addEventListener("click",()=>{
-  const text=replyOutputEl.textContent;
-  if(!text||text==="Your suggested reply will appear here."){alert("Create a reply first.");return;}
-  window.open("https://wa.me/"+FINEDUCATION_CONFIG.whatsappNumber+"?text="+encodeURIComponent(text),"_blank","noopener,noreferrer");
-});
-document.getElementById("payNowButton").addEventListener("click",()=>{
-  const amount=Number(document.getElementById("paymentAmount").value);
-  const status=document.getElementById("paymentStatus");
-  if(!FINEDUCATION_CONFIG.paymentLink){status.textContent="Payment is not enabled yet. Add your real provider-issued payment link to FINEDUCATION_CONFIG after merchant onboarding.";alert("Payment link has not been configured yet. No payment has been initiated.");return;}
-  if(!Number.isFinite(amount)||amount<=0){alert("Please enter the agreed amount.");return;}
-  if(!/^https:\/\//i.test(FINEDUCATION_CONFIG.paymentLink)){alert("Use a valid HTTPS payment link from your payment provider.");return;}
-  window.open(FINEDUCATION_CONFIG.paymentLink,"_blank","noopener,noreferrer");
-});
-document.getElementById("enquiryForm").addEventListener("submit",event=>{
-  event.preventDefault();
-  const name=document.getElementById("enquiryName").value.trim();
-  const phone=document.getElementById("enquiryPhone").value.trim();
-  const service=document.getElementById("enquiryService").value;
-  const details=document.getElementById("enquiryDetails").value.trim();
-  const message="Hello FINEDUCATION INSTITUTE, I would like to make an enquiry.\nName: "+name+"\nContact: "+phone+"\nService: "+service+"\nDetails: "+(details||"Not provided")+"\nPlease guide me on the next steps.";
-  window.open("https://wa.me/"+FINEDUCATION_CONFIG.whatsappNumber+"?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");
-});
 
-</script>
 
 
 
