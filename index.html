@@ -472,6 +472,32 @@ footer{padding:18px 0 18px}
  .profile-actions a{font-size:12px;padding:9px 12px}
 }
 
+
+/* Premium standalone payment experience */
+.payment-section{background:linear-gradient(145deg,#f1f7ff 0%,#f7f4ff 48%,#fff8eb 100%);position:relative;overflow:hidden}
+.payment-section:before,.payment-section:after{content:"";position:absolute;border-radius:50%;pointer-events:none;filter:blur(1px)}
+.payment-section:before{width:300px;height:300px;background:#6c8ff01c;top:-150px;right:-90px}
+.payment-section:after{width:240px;height:240px;background:#efbd6824;bottom:-130px;left:-80px}
+.payment-shell{position:relative;z-index:1;max-width:920px;margin:30px auto 0;background:#fff;border:1px solid #e2eaf5;border-radius:26px;overflow:hidden;box-shadow:0 24px 65px rgba(24,48,86,.12)}
+.payment-banner{padding:30px clamp(22px,5vw,42px);color:#fff;background:linear-gradient(115deg,#102544 0%,#245b91 58%,#5b55a5 100%);display:flex;align-items:center;justify-content:space-between;gap:22px}
+.payment-banner-copy{max-width:590px}.payment-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:850;letter-spacing:1.5px;text-transform:uppercase;color:#ffe0a0}
+.payment-banner h3{font-size:clamp(24px,4vw,34px);line-height:1.15;margin:10px 0;color:#fff}.payment-banner p{margin:0;color:#e4edf8;font-size:14px}
+.payment-rupee{width:76px;height:76px;flex:0 0 76px;border-radius:22px;display:grid;place-items:center;background:#ffffff1c;border:1px solid #ffffff45;color:#ffe0a0;font-size:38px;font-weight:850;box-shadow:inset 0 1px #ffffff30}
+.payment-body{padding:clamp(22px,5vw,40px)}
+.payment-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:26px}
+.payment-step{padding:16px 14px;border:1px solid #e6edf6;border-radius:15px;background:linear-gradient(145deg,#fbfdff,#f5f8fd)}
+.payment-step b{display:block;color:#18385f;font-size:13px;margin:8px 0 4px}.payment-step p{font-size:12px;color:#69788d;margin:0;line-height:1.5}
+.payment-step-icon{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#e8f0ff;color:#285b9a;font-weight:900}
+.payment-action-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px;border-radius:18px;background:linear-gradient(110deg,#f0f6ff,#f5f1ff);border:1px solid #e2e8fa}
+.payment-action-row h4{font-size:17px;color:#142e50;margin:0 0 4px}.payment-action-row p{font-size:12px;color:#66758a;margin:0}
+.payment-cta{background:linear-gradient(105deg,#0c9b69,#087c75)!important;color:#fff!important;padding:15px 22px!important;box-shadow:0 9px 22px #0c8c6c30!important;white-space:nowrap}
+.payment-cta:hover{background:linear-gradient(105deg,#087f59,#086d68)!important}
+.payment-security{display:flex;gap:9px;align-items:flex-start;margin:17px 0 0;color:#64748b;font-size:12px;line-height:1.55}
+.payment-security strong{color:#294765}
+.payment-warning{margin-top:20px!important;border-radius:13px!important;padding:15px 17px!important;font-size:12px!important;line-height:1.6}
+.payment-help{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding-top:17px;border-top:1px solid #edf1f6;font-size:13px;color:#66758a}
+.payment-help a{font-weight:800;color:#167c68;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:650px){.payment-banner{padding:25px 22px}.payment-rupee{width:58px;height:58px;flex-basis:58px;border-radius:17px;font-size:30px}.payment-steps{grid-template-columns:1fr;gap:9px}.payment-step{display:grid;grid-template-columns:32px 1fr;column-gap:11px;align-items:center;padding:12px}.payment-step-icon{grid-row:span 2}.payment-step b{margin:0 0 3px}.payment-action-row{align-items:stretch;flex-direction:column}.payment-cta{width:100%;white-space:normal}.payment-help{align-items:flex-start;flex-direction:column}}
 </style>
 
 
@@ -921,21 +947,36 @@ footer{padding:18px 0 18px}
   </div>
 </section>
 
-<section id="payments" class="light" aria-labelledby="payments-title">
+<section id="payments" class="payment-section" aria-labelledby="payments-title">
   <div class="container">
     <div class="section-head">
-      <div class="kicker">Secure Payment</div>
-      <h2 id="payments-title">Pay for FINEDUCATION Services</h2>
-      <p class="intro">Pay service fees only after the service, scope and final amount have been confirmed with FINEDUCATION INSTITUTE.</p>
+      <div class="kicker">Simple • Secure • Convenient</div>
+      <h2 id="payments-title">Payments Made Easy</h2>
+      <p class="intro">When our team confirms your service fee, you can pay FINEDUCATION INSTITUTE securely online in just a few steps.</p>
     </div>
-    <div class="feature-panel">
-      <div class="icon" aria-hidden="true">₹</div>
-      <h3>Razorpay Online Payment</h3>
-      <p>Use the official FINEDUCATION INSTITUTE Razorpay payment page for agreed service fees, including tax-filing assistance, GST support, documentation and other confirmed services.</p>
-      <a class="btn primary" href="https://razorpay.me/@fineduactioninstitute" target="_blank" rel="noopener noreferrer">Pay Securely with Razorpay <span aria-hidden="true">↗</span></a>
-      <p class="status-note">Before paying, verify the merchant name, service description and amount on the Razorpay page. Keep your payment receipt / transaction ID.</p>
-      <div class="notice" role="note">Important: This is a payment to FINEDUCATION INSTITUTE for its agreed services. It is not a government Income Tax, GST or other statutory tax-payment portal. Government taxes must be paid only through the relevant official government portal.</div>
-      <p class="status-note">Need help or want to confirm the fee first? <a href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE.%20Please%20confirm%20the%20service%20fee%20and%20payment%20details." target="_blank" rel="noopener noreferrer">Contact us on WhatsApp</a>.</p>
+    <div class="payment-shell">
+      <div class="payment-banner">
+        <div class="payment-banner-copy">
+          <span class="payment-eyebrow">✦ Official payment desk</span>
+          <h3>FINEDUCATION INSTITUTE</h3>
+          <p>One convenient place to pay your confirmed service charges online.</p>
+        </div>
+        <div class="payment-rupee" aria-hidden="true">₹</div>
+      </div>
+      <div class="payment-body">
+        <div class="payment-steps" aria-label="How to make a payment">
+          <div class="payment-step"><span class="payment-step-icon" aria-hidden="true">01</span><b>Confirm your fee</b><p>Speak with our team and confirm the service and payable amount.</p></div>
+          <div class="payment-step"><span class="payment-step-icon" aria-hidden="true">02</span><b>Pay through Razorpay</b><p>Open our official payment page and enter the agreed amount.</p></div>
+          <div class="payment-step"><span class="payment-step-icon" aria-hidden="true">03</span><b>Keep your receipt</b><p>Save your transaction ID or payment confirmation for reference.</p></div>
+        </div>
+        <div class="payment-action-row">
+          <div><h4>Ready to make a payment?</h4><p>Continue to the FINEDUCATION Razorpay payment page.</p></div>
+          <a class="btn payment-cta" href="https://razorpay.me/@fineduactioninstitute" target="_blank" rel="noopener noreferrer">Proceed to Payment <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="payment-security"><span aria-hidden="true">🔒</span><span><strong>Payment safety:</strong> Verify the merchant name, service description and amount on the Razorpay page before completing payment. Keep your payment receipt / transaction ID.</span></p>
+        <div class="notice payment-warning" role="note"><strong>Important:</strong> This link is for payments to FINEDUCATION INSTITUTE for agreed service fees. It is not a government Income Tax, GST or other statutory tax-payment portal. Pay statutory taxes only through the relevant official government portal.</div>
+        <div class="payment-help"><span>Need to confirm your service fee before paying?</span><a href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE.%20Please%20confirm%20the%20service%20fee%20and%20payment%20details." target="_blank" rel="noopener noreferrer">Chat with our team on WhatsApp ↗</a></div>
+      </div>
     </div>
   </div>
 </section>
