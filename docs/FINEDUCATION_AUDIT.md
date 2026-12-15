@@ -231,3 +231,16 @@ An additive PWA foundation was committed to `main`:
 - Offline support is limited to the public app shell. Market data, external PDF library, WhatsApp enquiry delivery, corporate desk and any future authenticated workflows require separate online handling.
 - This PWA foundation does not implement OTP, Supabase authentication, Admin CRM, staff portal, or backend data workflows.
 - No Supabase database, Auth, Storage or Edge Function changes were made.
+
+
+## Production domain deployment check — 2026-12-15
+
+A live, uncached fetch was performed against the custom domain after the PWA commits:
+- `https://fineducation.space/` returned HTTP **200** and served the public static FINEDUCATION homepage.
+- `https://fineducation.space/manifest.webmanifest` returned HTTP **404**.
+- `https://fineducation.space/service-worker.js` returned HTTP **404**.
+
+### Deployment conclusion
+The public homepage is reachable, but the new PWA assets committed to `main` are not present on the production domain. Therefore the latest PWA commit is **not deployed/served by the custom domain**. This is direct production-fetch evidence, not an assumption based on GitHub status.
+
+The GitHub repository connection available for this audit did not expose the Pages configuration endpoint or a Pages deployment action. No deployment workflow was triggered and no hosting/DNS settings were changed. Next deployment step requires confirming the repository's configured Pages source (branch/folder or GitHub Actions) and its deployment permissions, then publishing from the intended source and rechecking the custom domain. Do not claim PWA deployment until the two asset URLs return HTTP 200 and the service worker is registered in a real browser.
