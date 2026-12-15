@@ -94,3 +94,43 @@ However:
 ## Limitations
 
 This is an initial remote repository and connected-project audit. The GitHub connector provides file reads/writes but does not provide a local checkout, browser interaction, package installation or execution of the repository's test/build commands in this audit. No code test or production deployment is claimed.
+
+
+## Implementation updates — 2026-12-15
+
+The following changes were committed to `main` after the initial audit:
+
+1. Replaced the stale Stamped-specific `AGENTS.md` with FINEDUCATION repository rules.
+2. Updated the public `index.html` service catalogue:
+   - Removed GST Support and Accounts & Bookkeeping service cards.
+   - Updated service counts and search empty-state guidance.
+   - Removed GST and Accounts & Bookkeeping from the customer enquiry interest selector.
+   - Preserved the existing public navigation, customer enquiry modal and other service cards.
+3. Replaced the Daily Stock Recommendation panel and image dependency with a Stock Market Learning educational checklist and an explicit no-SEBI-RA/no-investment-adviser disclosure.
+4. Removed the obsolete JavaScript handler for the deleted daily stock image. This avoids null-element runtime errors after replacing the old image panel.
+5. Updated `corporate-desk.html` to remove Accounts & Bookkeeping, GST Support and MIS & Business Reports cards and enquiry options. Cash Flow Management, ITR & Tax Support, Business Documentation and Financial Education remain.
+6. Updated this README to reflect the current product scope and compliance disclosures.
+
+### Post-change static checks
+- Confirmed the original Home, Services, Calculators, Learn, Contact and Profile navigation targets remain in `index.html`.
+- Confirmed no Admin link was added to public navigation; no Admin entry existed in the original inspected public page.
+- Confirmed GST and Accounts service cards are absent from `index.html`.
+- Confirmed GST, Accounts & Bookkeeping and MIS cards/options are absent from `corporate-desk.html`.
+- Confirmed the old daily-stock image handler is removed and the educational replacement remains.
+- Confirmed the customer WhatsApp enquiry form remains in place.
+
+### Not yet verified
+- No local browser rendering, accessibility audit, mobile-device test, automated test suite or production build was run; the connected GitHub capability used here supports repository file operations but not a local checkout/runtime.
+- No live production website deployment was initiated or verified.
+- No Supabase schema migration or database write was executed.
+- Customer OTP authentication, staff portal and Admin CRM are not yet implemented/verified.
+- The Supabase project-to-production mapping remains unconfirmed. Public schema returned no application tables despite migration history; resolve this before database implementation.
+- WhatsApp Business API and payment gateway integrations remain unverified.
+
+### Current implementation status
+- Repository instructions and initial audit: COMPLETED AND VERIFIED (file commits and read-back verified).
+- Removal of out-of-scope GST / Accounts / MIS UI options: IMPLEMENTED, STATIC CONTENT CHECKED; browser verification pending.
+- Stock education compliance wording: IMPLEMENTED, STATIC CONTENT CHECKED; legal/compliance review pending.
+- Existing public customer navigation and enquiry form preservation: STATIC CONTENT CHECKED; end-to-end browser verification pending.
+- Secure Admin CRM and customer PWA: NOT IMPLEMENTED.
+- Supabase customer application schema: BLOCKED pending environment/schema reconciliation.
