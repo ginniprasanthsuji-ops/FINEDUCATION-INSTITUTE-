@@ -979,19 +979,7 @@ if(learnDropdown){
   learnDropdown.querySelectorAll(".tab-dropdown-panel a").forEach(link=>link.addEventListener("click",()=>{learnDropdown.open=false;}));
 }
 
-/* Graceful fallback if the daily recommendation image has not been uploaded */
-const dailyImage=document.getElementById("dailyStockImage");
-const dailyFallback=document.getElementById("dailyStockFallback");
-const dailyLink=document.getElementById("dailyStockLink");
-function showDailyFallback(){
-  dailyImage.style.display="none";
-  dailyFallback.style.display="block";
-  dailyLink.removeAttribute("href");
-  dailyLink.style.cursor="default";
-  dailyLink.setAttribute("aria-label","Daily stock recommendation image is not uploaded yet");
-}
-dailyImage.addEventListener("error",showDailyFallback);
-if(dailyImage.complete && dailyImage.naturalWidth===0)showDailyFallback();
+/* Stock education content is static and does not depend on an image asset. */
 
 /* Search and filter service cards on the page; no external service needed. */
 const serviceSearch=document.getElementById("serviceSearch");
