@@ -293,3 +293,18 @@ Read-only source review of the four deployed functions was completed. No functio
 7. Run security advisors and end-to-end tests after schema recovery.
 
 No database migration, Auth mutation, Storage mutation, or Edge Function deployment was performed in this review.
+
+
+## Forward-recovery migration static review — 2026-12-15
+
+The checked-in recovery migration was reviewed again without execution. Static checks confirmed:
+- `profiles.role` defaults to `user` and is constrained to `user/admin`.
+- Authenticated users receive column-level UPDATE only for `full_name, mobile, photo_path, updated_at`; the `role` column is not in that grant.
+- The signup trigger inserts only `user_id, full_name, consent_at, consent_version`; it does not accept a role from user metadata.
+- `profile_identity` is revoked from `public, anon, authenticated` and granted to `service_role` only.
+- The final `is_current_user_admin()` definition is SECURITY INVOKER, with execute granted to authenticated and service_role; its SELECT depends on the caller's own-profile RLS visibility.
+- `refresh_scheme_returns(text)` is revoked from public/anon/authenticated and executable by service_role only.
+- No migration SQL change was made during this review.
+
+### Execution remains blocked
+The live project's public/private table listing still returns no application tables. The Supabase security issue check completed and returned no warning-or-higher findings, but that does not prove application correctness or backup recoverability. The frontend still has no confirmed mapping to this project. Do not apply the recovery migration until the owner verifies the intended project and a restorable database backup plus required Storage backup in the Supabase Dashboard.
