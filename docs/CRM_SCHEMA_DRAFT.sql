@@ -183,9 +183,11 @@ grant select on public.crm_staff to authenticated;
 grant select,insert,update on public.crm_customers,public.crm_leads to authenticated;
 grant select,insert,update on public.crm_commissions to authenticated;
 grant select on public.crm_referral_clicks,public.crm_fuel_prices,public.crm_audit_logs to authenticated;
-grant insert on public.crm_referral_clicks to authenticated;
+grant insert on public.crm_referral_clicks to service_role;
 
 -- Initial policies: only active CRM staff can enter CRM; admin scope is global;
+-- Referral click events and audit rows are server-written, not trusted browser writes.
+-- Commission creation/adjustment is restricted to Admin/Super Admin for ledger integrity.
 -- non-admin scope is own + direct reports. Deep hierarchy needs a tested recursive
 -- helper before enabling multi-level team visibility.
 create policy crm_staff_read_scope on public.crm_staff for select to authenticated
@@ -213,17 +215,17 @@ create policy crm_leads_update_scope on public.crm_leads for update to authentic
 
 create policy crm_commissions_read_scope on public.crm_commissions for select to authenticated
   using (private.crm_can_access_staff(assigned_to) or recorded_by = (select auth.uid()));
-create policy crm_commissions_insert_staff on public.crm_commissions for insert to authenticated
-  with check (private.crm_is_active_staff() and recorded_by = (select auth.uid())
+create policy crm_commissions_admin_insert on public.crm_commissions for insert to authenticated
+  with check (private.crm_is_admin() and recorded_by = (select auth.uid())
     and private.crm_can_access_staff(assigned_to));
-create policy crm_commissions_update_scope on public.crm_commissions for update to authenticated
-  using (private.crm_can_access_staff(assigned_to) or recorded_by = (select auth.uid()))
-  with check (private.crm_can_access_staff(assigned_to) or recorded_by = (select auth.uid()));
+create policy crm_commissions_admin_update on public.crm_commissions for update to authenticated
+  using (private.crm_is_admin())
+  with check (private.crm_is_admin());
 
 create policy crm_referral_clicks_read_staff on public.crm_referral_clicks for select to authenticated
   using (private.crm_is_active_staff());
-create policy crm_referral_clicks_insert_staff on public.crm_referral_clicks for insert to authenticated
-  with check (private.crm_is_active_staff());
+-- Referral events must be written by trusted server-side tracking only.
+-- Never accept client-submitted click events as verified analytics.
 
 create policy crm_fuel_prices_read_staff on public.crm_fuel_prices for select to authenticated
   using (private.crm_is_active_staff());
@@ -234,6 +236,7 @@ create policy crm_audit_read_admin on public.crm_audit_logs for select to authen
   using (private.crm_is_admin());
 revoke insert,update,delete on public.crm_audit_logs from authenticated;
 grant insert on public.crm_audit_logs to service_role;
+revoke insert,update,delete on public.crm_referral_clicks from anon,authenticated;
 
 comment on schema private is 'Private FINEDUCATION helper functions; never expose to anon.';
 comment on table public.crm_staff is 'CRM role membership. Provision only through owner-controlled admin process.';
