@@ -5,14 +5,14 @@ Branch: main
 
 ## Current website implementation
 - Customer payment entry point: `https://razorpay.me/@fineduactioninstitute`
-- Thank-you page: `https://fineducation.space/thank-you.html`
+- Thank-you page: `https://fineducationinstitute.online/thank-you.html`
 - Thank-you page source is committed in the repository root as `thank-you.html`.
 
 ## Important distinction
 The static Razorpay profile/payment URL currently linked from the website is not proof that a redirect has been configured. The website repository cannot change merchant-dashboard settings. No Razorpay Dashboard setting was changed or verified as part of this work.
 
 Razorpay Payment Links support a `callback_url` and require `callback_method=get` when that URL is supplied. For individually generated links, use:
-- `callback_url=https://fineducation.space/thank-you.html`
+- `callback_url=https://fineducationinstitute.online/thank-you.html`
 - `callback_method=get`
 
 See Razorpay Payment Links API documentation: https://razorpay.com/docs/api/payments/payment-links/
@@ -24,7 +24,7 @@ See Razorpay Payment Links API documentation: https://razorpay.com/docs/api/paym
 4. If API-created links are used, create them server-side only. Keep Razorpay key secret and webhook secret in server-side environment secrets; never place them in browser JavaScript.
 5. Configure a Razorpay webhook (for example, the relevant payment-link paid / payment captured events supported by the account) and verify the webhook signature server-side. Treat browser redirect query parameters as untrusted; never mark an invoice paid based only on arriving at the thank-you page.
 6. Test a successful payment, a failed/cancelled payment, a duplicate webhook delivery, and a delayed webhook. Confirm the page copy never claims verified success unless the backend has independently confirmed the captured payment.
-7. Verify the live URL after the hosting deployment: `https://fineducation.space/thank-you.html`.
+7. Verify the live URL after the hosting deployment: `https://fineducationinstitute.online/thank-you.html`.
 
 ## Current status
 - Thank-you page HTML: committed to Main.
