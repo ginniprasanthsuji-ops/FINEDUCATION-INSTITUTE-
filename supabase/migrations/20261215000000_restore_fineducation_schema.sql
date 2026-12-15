@@ -88,10 +88,7 @@ create trigger on_auth_user_created_profile
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('avatars', 'avatars', false, 307200, array['image/jpeg'])
-on conflict (id) do update
-set public = false,
-    file_size_limit = 307200,
-    allowed_mime_types = array['image/jpeg'];
+on conflict (id) do nothing; -- Preserve existing bucket configuration.
 
 drop policy if exists "Users can view their own avatar" on storage.objects;
 create policy "Users can view their own avatar"
@@ -521,7 +518,7 @@ grant select on public.featured_funds to anon,authenticated;
 grant insert,update,delete on public.featured_funds to authenticated;
 insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
 values ('featured-posters','featured-posters',true,5242880,array['image/jpeg','image/png','image/webp'])
-on conflict (id) do update set public=true,file_size_limit=5242880,allowed_mime_types=array['image/jpeg','image/png','image/webp'];
+on conflict (id) do nothing; -- Preserve existing bucket configuration.
 drop policy if exists "Public read featured poster assets" on storage.objects;
 create policy "Public read featured poster assets" on storage.objects for select to anon,authenticated using (bucket_id='featured-posters');
 drop policy if exists "Admin upload featured poster assets" on storage.objects;
