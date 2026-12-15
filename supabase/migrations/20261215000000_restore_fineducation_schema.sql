@@ -621,11 +621,24 @@ create policy "Admin delete scheme metadata" on public.scheme_meta
 for delete to authenticated using ((select is_current_user_admin()));
 
 -- Original migration 20261214084633: harden_public_table_grants
-REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM anon;
+-- Restrict privilege changes to the objects restored by this migration.
+-- Do not alter grants on unrelated application tables in the public schema.
+REVOKE ALL PRIVILEGES ON TABLE
+  public.profiles, public.profile_identity, public.schemes, public.nav_history,
+  public.scheme_returns, public.scheme_meta, public.fund_watchlist,
+  public.portfolio_holdings, public.nfo_updates, public.ipo_updates,
+  public.featured_funds
+FROM anon;
+
 GRANT SELECT ON TABLE public.schemes, public.nav_history, public.scheme_returns,
   public.scheme_meta, public.featured_funds, public.ipo_updates, public.nfo_updates TO anon;
 
-REVOKE TRUNCATE, REFERENCES, TRIGGER ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
+REVOKE TRUNCATE, REFERENCES, TRIGGER ON TABLE
+  public.profiles, public.profile_identity, public.schemes, public.nav_history,
+  public.scheme_returns, public.scheme_meta, public.fund_watchlist,
+  public.portfolio_holdings, public.nfo_updates, public.ipo_updates,
+  public.featured_funds
+FROM anon, authenticated;
 
 -- Original migration 20261214084647: auto_create_profile_on_auth_signup
 CREATE OR REPLACE FUNCTION public.handle_new_auth_user()
