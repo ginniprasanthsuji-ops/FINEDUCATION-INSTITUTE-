@@ -318,3 +318,14 @@ A live isolated-browser test was completed against https://fineducation.space/ w
 6. Complete real-device Android Chrome and iOS Safari installation tests. Add and publish PNG 192×192, PNG 512×512, and Apple touch icon assets before claiming full PWA install compatibility.
 
 This recheck is read-only apart from this documentation commit. No production data or Supabase configuration was changed.
+
+## 2026-12-15 — Razorpay payment entry point
+- Added a dedicated Payments section to `index.html` on the Main branch.
+- Added a Pay navigation tab that anchors to the new section.
+- Payment destination is the user-provided Razorpay page: https://razorpay.me/@fineduactioninstitute
+- Copy explains that customers should confirm service scope and fees before paying, verify merchant/service/amount on Razorpay, and retain the transaction receipt.
+- Added a clear distinction: this link collects FINEDUCATION service fees; it is not a government Income Tax or GST payment portal. Statutory taxes must be paid through the relevant official government portal.
+- Added WhatsApp contact for fee confirmation.
+- Commit: `1feeac19fd4770bf36dd2c96a44ab1b7cb0dd64d`.
+- Live production verification (fresh page fetch): `#payments` section present, Pay tab present, exact Razorpay URL present, and government-payment disclaimer present.
+- This change does not implement payment verification, webhook reconciliation, invoices, refunds, or automatic service activation. No Razorpay API credentials or secrets were added, and no payment was initiated.
