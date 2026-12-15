@@ -178,3 +178,28 @@ Before any DDL:
 - Auth user count is zero from the prior audit.
 - Supabase project security/performance/health issue checks currently report no findings, but that does not mean the missing application schema or Edge Function dependencies are healthy.
 - No database DDL/DML, backup restore, Auth configuration change, Edge Function invocation/deployment, or production frontend integration was performed during this review.
+
+## Live PostgreSQL catalog verification — 2026-12-15
+
+A further read-only catalog query checked policies, application routines, triggers, and Auth user count.
+
+- No RLS policies exist in the inspected `public` or `private` schemas because their application tables are absent.
+- The only policies returned in the inspected schemas are Storage object policies:
+  - public SELECT for `featured-posters`;
+  - authenticated users can SELECT/INSERT/UPDATE/DELETE only their own `avatars` folder objects.
+- The only routines remaining in `public` are:
+  - `refresh_scheme_returns(p_scheme_code text)`, SECURITY DEFINER with an empty search_path setting;
+  - `rls_auto_enable()`, an event-trigger routine with `search_path=pg_catalog`.
+- There is no `is_current_user_admin()` routine in either `public` or `private`.
+- The inspected Auth/Storage trigger catalog contains only platform Storage triggers; no application profile signup trigger was found.
+- `auth.users` remains at 0 rows.
+
+### Recovery implications
+
+1. The AMFI sync and backfill functions cannot pass their Admin RPC check because `is_current_user_admin()` is absent.
+2. The retained `refresh_scheme_returns` routine is present even though its dependent application tables are absent. Do not invoke it until its exact function definition and dependencies have been reviewed and the schema is restored.
+3. The current Storage policies are still present and should be preserved; do not reset or replace the Storage schema or buckets during application-schema recovery.
+4. Recreate the Auth profile trigger only after the profile table, grants, and role-protection rules have been validated.
+5. Before recovery, inspect the exact definition and execute grants of the remaining SECURITY DEFINER routine. An empty search_path is a useful hardening measure only when all object references are schema-qualified; verify its body rather than assuming it is safe.
+
+This catalog query was read-only. No policies, triggers, routines, tables, grants, or data were changed.
