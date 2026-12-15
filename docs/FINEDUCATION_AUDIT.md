@@ -284,3 +284,37 @@ A live isolated-browser test was completed against https://fineducation.space/ w
 - The manifest still declares only the SVG icon. Platform-tested PNG 192×192, PNG 512×512 and Apple touch icon remain outstanding.
 - No production data, Supabase resources, hosting configuration, or user records were changed by this browser test.
 - The earlier statement that browser registration/offline testing was outstanding is superseded for this limited desktop-browser scope; mobile installation and broader compatibility testing remain pending.
+
+
+## Mobile viewport and backend mapping recheck — 2026-12-15
+
+### Mobile viewport browser check
+- Opened the live public site in an isolated browser and explicitly resized the viewport to 390×844 CSS pixels.
+- The page reported document width 375 CSS pixels and no horizontal overflow at that viewport.
+- Manifest URL resolved to the production domain; Service Worker API was available.
+- The manifest currently contains only the SVG icon. No apple-touch-icon link is present in the page, so iOS home-screen icon compatibility is incomplete.
+- This is a responsive viewport check, not a real Android Chrome install or iOS Safari Add to Home Screen test. The browser environment does not prove native device install behaviour.
+
+### Supabase mapping and backup recheck
+- Read-only project check: jlxyprsbyoxxrzeemlag, ACTIVE_HEALTHY, PostgreSQL 17, region ap-south-1.
+- Current public and private application table listing is empty.
+- Migration ledger still contains 19 entries, including the final destructive remove_7_phase_fineducation_features_restore_legacy_app migration.
+- Current repository index.html does not initialize a Supabase client or call Supabase Auth; the visible Login/Sign Up UI remains a WhatsApp enquiry flow. The checked-in site therefore does not establish that this connected project is the production website backend.
+- The available Supabase tool operations do not expose a database-backup inventory/export verification operation. Database backup timestamp and Storage object backup remain unverified. No backup restore was attempted.
+- No SQL, Auth, Storage, secrets, or Edge Function changes were made.
+
+### OTP, Admin CRM, Staff Portal and integration status
+- No customer OTP authentication has been deployed. APITxT credentials are not available in the project secret store through the inspected operations; do not test/send paid SMS until the account API key is configured securely and provider request/template requirements are confirmed.
+- No Admin CRM or Staff Portal exists in the inspected public frontend source.
+- With application tables absent, application RLS policy testing cannot be meaningfully completed; only platform Storage policies remain from the prior catalog review.
+- Four existing Edge Functions remain deployed, but the prior source audit shows dependencies on missing application tables/RPCs for profile identity and AMFI workflows. No live function invocation or redeployment was performed in this recheck.
+
+### Next safe gates
+1. Confirm the public site’s intended Supabase project mapping through the website’s hosting/configuration owner; the repository source currently contains no Supabase project URL.
+2. Verify a restorable database backup in Supabase Dashboard and separately preserve Storage object bytes.
+3. Review and approve a forward-only schema recovery migration; do not replay the destructive final migration.
+4. Configure APITxT credentials only as server-side Supabase secrets, then implement and test the Supabase Send SMS Hook/OTP flow.
+5. Build Admin and Staff portals only after restoring and verifying profiles, role assignment, audit logging, and RLS policies.
+6. Complete real-device Android Chrome and iOS Safari installation tests. Add and publish PNG 192×192, PNG 512×512, and Apple touch icon assets before claiming full PWA install compatibility.
+
+This recheck is read-only apart from this documentation commit. No production data or Supabase configuration was changed.
