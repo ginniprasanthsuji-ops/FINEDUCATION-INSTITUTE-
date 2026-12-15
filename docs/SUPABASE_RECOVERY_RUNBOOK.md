@@ -111,3 +111,31 @@ Do not advertise any of these workflows as operational until dependencies, secre
 ## Next implementation gate
 
 Prepare a reviewed, forward-only migration set in the repository, compare it against the retained migration SQL and current live catalog, then run it only after the production URL mapping and backup are confirmed. The migration should be additive/reconstructive and must not drop existing storage buckets or customer-facing website features.
+
+
+## Frontend-to-project mapping check — 2026-12-15
+
+A source scan of the current `main` branch website files found:
+
+- `index.html` contains no Supabase URL, project ref, Supabase client initialization, or Supabase Auth calls.
+- `corporate-desk.html` likewise contains no Supabase URL, project ref, client initialization, or Auth calls.
+- The public `Login / Sign Up` modal is a WhatsApp enquiry form. Its JavaScript constructs an enquiry and opens WhatsApp; it does not create or authenticate an Auth user.
+- The only visible fetch calls in the inspected frontend load local `market-updates.json` and `market-research.json`; jsPDF is loaded from a CDN.
+- The connected Supabase API URL is `https://jlxyprsbyoxxrzeemlag.supabase.co`, but this endpoint is not referenced in the checked-in website source.
+
+### Consequence
+
+The repository does not currently prove that project `jlxyprsbyoxxrzeemlag` is the production backend for the public website. The Supabase account currently lists only this one project, but the site may be fully static or may have configuration outside the checked-in HTML. Treat this project as the connected FINEDUCATION Supabase project, not as a conclusively verified live website backend.
+
+**Do not run recovery migrations or change Auth/Edge Function settings until the intended production mapping and backup are verified.**
+
+## Backfill function inspection
+
+The active `backfill-amfi-nav` function:
+- Requires a bearer token, validates it through Supabase Auth, and checks `is_current_user_admin`.
+- Restricts each historical date batch to 1–30 days.
+- Downloads historical data from AMFI and upserts schemes and NAV rows, then calls `refresh_scheme_returns`.
+- Depends on the missing `is_current_user_admin`, `schemes`, `nav_history`, and `refresh_scheme_returns` database objects. It cannot complete successfully against the currently inspected schema.
+- Uses a wildcard CORS origin. The endpoint still requires a valid authenticated Admin token, but the allowed origin should be narrowed to the approved FINEDUCATION domains when the function is next revised and deployed.
+
+No Edge Function was invoked and no data import was run during this inspection.
