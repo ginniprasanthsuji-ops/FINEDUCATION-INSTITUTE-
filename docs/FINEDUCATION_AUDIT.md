@@ -212,4 +212,4 @@ A recursive read-only inventory of the current `main` tree and a fresh static sc
 - Customer PWA installability and offline/background functionality are **not implemented or not evidenced in this repository** as of this scan.
 - Customer OTP, Supabase browser integration, secure Admin CRM and staff portal remain unverified/not implemented.
 - These are static repository checks only. No browser runtime, Lighthouse, accessibility, mobile-device, build or deployment test was run.
-- No files were changed by this follow-up inventory, and no Supabase database or Storage operation was performed.
+- No application source files or Supabase resources were changed by this follow-up inventory; only this audit document was updated. No Supabase database or Storage operation was performed.
