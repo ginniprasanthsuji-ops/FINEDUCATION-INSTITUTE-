@@ -203,3 +203,11 @@ A further read-only catalog query checked policies, application routines, trigge
 5. Before recovery, inspect the exact definition and execute grants of the remaining SECURITY DEFINER routine. An empty search_path is a useful hardening measure only when all object references are schema-qualified; verify its body rather than assuming it is safe.
 
 This catalog query was read-only. No policies, triggers, routines, tables, grants, or data were changed.
+
+### Event-trigger and routine execution detail
+
+A direct `pg_event_trigger` catalog read confirms the `ensure_rls` event trigger is enabled for `ddl_command_end` and calls `public.rls_auto_enable()`. It automatically enables RLS on newly created tables in `public`; retain and account for this behaviour in migration tests. Other listed event triggers are Supabase platform-managed.
+
+The exact retained definition of `public.refresh_scheme_returns(text)` was inspected. It reads `public.schemes` and `public.nav_history`, then upserts `public.scheme_returns`; those dependencies are currently absent. Its EXECUTE privileges are limited to `postgres`, `service_role`, and `supabase_admin` in the inspected role catalog; `authenticated` and `anon` are not listed. Do not call it until its dependent tables and expected calculations have been restored and validated.
+
+No function, event trigger, policy, or grant was changed.
