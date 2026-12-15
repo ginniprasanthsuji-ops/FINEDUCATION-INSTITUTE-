@@ -5,6 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#102544">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./assets/fineducation-icon.svg">
 <meta name="description" content="FINEDUCATION INSTITUTE: financial education, mutual fund information, loan assistance, tax support, insurance and business documentation.">
 <meta property="og:title" content="FINEDUCATION INSTITUTE | Financial & Business Support">
 <meta property="og:description" content="Understand your finances. Organise your business. Explore practical tools and services.">
@@ -1484,5 +1486,13 @@ loadMarketUpdates();
 })();
 </script>
 <!-- END SIP RESEARCH -->
+<script>
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
+      .catch(error => console.warn("FINEDUCATION offline support unavailable:", error));
+  });
+}
+</script>
 </body>
 </html>
