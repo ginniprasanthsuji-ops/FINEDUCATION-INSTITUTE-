@@ -246,3 +246,25 @@ Current Supabase documentation says automatic daily database backups are provide
 - No SQL migration or data write was executed.
 - No backup or restore was initiated.
 - No website deployment or production backend mapping is claimed.
+
+
+## Follow-up verification — 2026-12-15
+
+### Frontend-to-project mapping remains unresolved
+
+A further GitHub source search confirmed:
+- The checked-in public frontend does not reference the connected project's API URL `https://jlxyprsbyoxxrzeemlag.supabase.co`, a Supabase client initialization, or Supabase Auth calls.
+- The only Supabase URL found in the inspected `index.html` is an image URL under project ref `xqvnmkjynbkcujcrtubi`, pointing to a public `article-images` Storage object. This is evidence of an image asset dependency only; it does not establish that this project is the website's application backend.
+- The checked-in `corporate-desk.html` and the public WhatsApp enquiry form are not verified as connected to the target project's Auth or database.
+
+### Recovery migration storage safety adjustment
+
+The forward recovery migration at `supabase/migrations/20261215000000_restore_fineducation_schema.sql` was revised on `main` so both bucket inserts use `ON CONFLICT (id) DO NOTHING`. This preserves existing bucket metadata instead of overwriting it. The revised file was fetched back and checked; no executable DROP TABLE, DROP SCHEMA, DELETE, or TRUNCATE statements were found.
+
+### Current storage observation
+
+A read-only query returned the two existing buckets and their metadata. The `storage.objects` table returned no grouped object rows at inspection time. This is not a substitute for a separately retained Storage export/backup.
+
+### Execution gate
+
+No database backup or Storage backup was verified through the available connected tools. Do not apply the recovery migration until the owner confirms the correct production project mapping and verifies a restorable database backup and any required Storage backup in Supabase Dashboard. The frontend/backend project mapping must be deliberately configured and documented before implementing Auth or profile workflows.
