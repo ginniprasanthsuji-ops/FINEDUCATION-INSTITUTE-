@@ -1,0 +1,20 @@
+{
+  "name": "FINEDUCATION INSTITUTE",
+  "short_name": "FINEDUCATION",
+  "description": "Financial education and permitted financial-services support.",
+  "lang": "en-IN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#102544",
+  "icons": [
+    {
+      "src": "./assets/fineducation-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
