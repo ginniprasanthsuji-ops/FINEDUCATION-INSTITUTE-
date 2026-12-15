@@ -258,3 +258,29 @@ A fresh uncached production fetch was performed after the earlier 404 check:
 The two previously missing PWA assets are now being served by the production custom domain. This supersedes the earlier 404 deployment observation. The asset availability is verified, but a real browser registration/installability check, Lighthouse audit, Android/iOS installation test, and offline navigation test remain outstanding. The manifest currently declares the SVG icon only; PNG 192×192, PNG 512×512 and an Apple touch icon are still recommended for broad platform compatibility.
 
 No repository code, hosting configuration, Supabase database, Auth, Storage or Edge Function was changed during this verification. This section records live read-only checks only.
+
+
+## Browser runtime and offline PWA verification — 2026-12-15
+
+A live isolated-browser test was completed against https://fineducation.space/ without submitting forms, signing in, or changing server-side user data.
+
+### Runtime results
+- Homepage loaded successfully; document title: `FINEDUCATION INSTITUTE | Financial & Business Services`.
+- The page's manifest link resolved successfully (HTTP 200); parsed app name is `FINEDUCATION INSTITUTE` and display mode is `standalone`.
+- Service Worker API is supported in the test browser.
+- A registration exists for scope `https://fineducation.space/`.
+- Active worker script: `https://fineducation.space/service-worker.js`; state: `activated`.
+- `navigator.serviceWorker.ready` resolved successfully.
+
+### Offline app-shell test
+- Cache Storage contains `fineducation-shell-v1`.
+- Cached same-origin app-shell entries: `/`, `/index.html`, `/manifest.webmanifest`, and `/assets/fineducation-icon.svg`.
+- With offline mode emulated in the isolated test browser, the homepage rendered from the service-worker cache and the main heading “Your Financial Journey, Simplified.” was present.
+- Online mode was restored after the test.
+
+### Scope and limitations
+- This confirms service-worker registration and basic offline homepage app-shell rendering in one isolated desktop browser session.
+- It does not establish Android install prompt behavior, iOS Add to Home Screen behavior, Lighthouse/PWA score, cross-browser compatibility, offline availability of market JSON/external PDF/WhatsApp, or authenticated application workflows.
+- The manifest still declares only the SVG icon. Platform-tested PNG 192×192, PNG 512×512 and Apple touch icon remain outstanding.
+- No production data, Supabase resources, hosting configuration, or user records were changed by this browser test.
+- The earlier statement that browser registration/offline testing was outstanding is superseded for this limited desktop-browser scope; mobile installation and broader compatibility testing remain pending.
