@@ -350,3 +350,15 @@ The custom domain is resolving to a GitHub Pages response, but the currently ser
 The repository connector still does not expose the GitHub Pages configuration/deployment settings endpoint. Do not change DNS records or publish another domain. Next, inspect the repository's Pages source and deployment workflow/permissions in GitHub Settings, ensure the intended source is `main` with the correct root output, trigger a deployment only after that configuration is confirmed, then re-fetch the four exact `.online` URLs. Keep all work on `main` and the sole approved domain `fineducationinstitute.online`.
 
 This check was read-only against production. No DNS, hosting, Razorpay, Supabase, or user data settings were changed.
+
+
+## Main-branch publish-source investigation — 2026-12-15
+
+Read-only repository checks confirm:
+- `main/manifest.webmanifest` exists at repository root (blob SHA `5b9c82db35f9b19c2ac96be50ac17ec0d3f8882d`).
+- `main/thank-you.html` exists at repository root (blob SHA `acd4e586d88bfcdc07f642a043e11b05ec0da0e0`).
+- `main/CNAME` contains exactly `fineducationinstitute.online` (blob SHA `ea21582c3eed13dc7e495f2701493024b350fd8b`).
+- Probes for common workflow paths `.github/workflows/pages.yml`, `deploy.yml`, `static.yml`, and `main.yml` returned not found.
+- GitHub Actions workflow-run lookup for audit commit `8bf539b4ca6cb45c87047fa4fc9a20c9337065ab` with event `push` returned no runs.
+
+This narrows the mismatch: the required root files exist in Main but are not served by the live custom domain. The available GitHub connector does not expose repository Pages settings or the workflow listing/configuration endpoint, so the configured publish source cannot be determined from this session. Do not create a guessed workflow or alter DNS/hosting. Inspect Settings → Pages in the repository, confirm the actual source (branch/folder or GitHub Actions), then deploy the intended Main root and re-test the official .online URLs.
