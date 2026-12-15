@@ -134,3 +134,57 @@ The following changes were committed to `main` after the initial audit:
 - Existing public customer navigation and enquiry form preservation: STATIC CONTENT CHECKED; end-to-end browser verification pending.
 - Secure Admin CRM and customer PWA: NOT IMPLEMENTED.
 - Supabase customer application schema: BLOCKED pending environment/schema reconciliation.
+
+
+## Critical Supabase recovery finding — 2026-12-15
+
+A deeper read-only inspection of the connected project confirmed why the earlier schema check was empty.
+
+### Confirmed database state
+- Project reference: `jlxyprsbyoxxrzeemlag`; project status: `ACTIVE_HEALTHY`.
+- `auth.users` currently contains 0 rows.
+- `public` currently contains 0 base tables and 0 views.
+- `public` contains 2 routines, but no application tables.
+- There are 19 recorded Supabase migrations.
+- The latest migration is `remove_7_phase_fineducation_features_restore_legacy_app` (version `20261214092354`).
+
+### Root cause established from migration SQL
+
+The latest migration explicitly dropped the earlier FINEDUCATION application schema, including:
+- `public.profiles`
+- `public.profile_identity`
+- `public.schemes`
+- `public.nav_history`
+- `public.scheme_returns`
+- `public.scheme_meta`
+- `public.fund_watchlist`
+- `public.portfolio_holdings`
+- `public.nfo_updates`
+- `public.ipo_updates`
+- `public.featured_funds`
+
+It also removed the auth profile trigger and related functions, including `public.is_current_user_admin()` and the private schema.
+
+### Active-function mismatch
+Four Edge Functions are still listed as active. In particular, the deployed `save-profile-identity` function writes to `public.profile_identity` and `public.profiles`, but both tables were dropped by the latest migration. This function cannot complete its profile-save workflow against the current schema. Do not expose the associated profile submission as a working feature until the schema is restored and the function is integration-tested.
+
+The `delete-account` function still targets the private `avatars` bucket and Auth user deletion. The `sync-amfi-nav` function expects the missing schemes/NAV tables. Their current end-to-end health is not established.
+
+### Storage state
+- `avatars`: private bucket; JPEG only; 300 KB limit.
+- `featured-posters`: public bucket; JPEG/PNG/WebP; 5 MB limit.
+- Storage policies still include avatar owner policies and a public featured-poster read policy.
+
+### Public website auth clarification
+The public `index.html` Login / Sign Up modal is explicitly an enquiry-to-WhatsApp flow, not Supabase authentication. Do not represent it as a secure account login, and do not remove it as though it were a public Admin link. A real Customer OTP flow remains to be implemented.
+
+### Recovery decision
+Do not attempt to reverse the destructive migration by guessing or replaying old SQL. Do not apply a new schema migration yet. First create a versioned, forward-only recovery migration set based on the approved product specification, confirm the intended Supabase environment, restore only required application tables/functions, review grants and RLS, and test the existing Edge Functions against the restored schema. Preserve the current migration history; never delete migration records or disable RLS.
+
+### Phase 1 status
+- Supabase root cause: COMPLETED AND VERIFIED by read-only migration and catalog inspection.
+- Application database recovery: NOT IMPLEMENTED; requires reviewed forward migrations.
+- Customer OTP: NOT IMPLEMENTED.
+- Admin role/RBAC: NOT IMPLEMENTED in current schema.
+- AMFI NAV sync: function deployed, but backing tables are absent; NOT OPERATIONAL until restored and tested.
+- No database writes or migrations were performed during this investigation.
