@@ -362,3 +362,21 @@ Read-only repository checks confirm:
 - GitHub Actions workflow-run lookup for audit commit `8bf539b4ca6cb45c87047fa4fc9a20c9337065ab` with event `push` returned no runs.
 
 This narrows the mismatch: the required root files exist in Main but are not served by the live custom domain. The available GitHub connector does not expose repository Pages settings or the workflow listing/configuration endpoint, so the configured publish source cannot be determined from this session. Do not create a guessed workflow or alter DNS/hosting. Inspect Settings → Pages in the repository, confirm the actual source (branch/folder or GitHub Actions), then deploy the intended Main root and re-test the official .online URLs.
+
+
+## Second repository with conflicting custom-domain declaration — 2026-12-15
+
+A further read-only inventory of repositories accessible to the linked GitHub account found a second public repository, `ginniprasanthsuji-ops/FINEDUCATION-FINANCE-APP`, alongside the intended `ginniprasanthsuji-ops/FINEDUCATION-INSTITUTE-` repository.
+
+The second repository's `main/CNAME` also contains exactly `fineducationinstitute.online`. Its `main/index.html` page title and description are `FINEDUCATION FINANCE APP` / `Explore financial products and partner services with FINEDUCATION FINANCE.`, matching the title and description returned by the live official domain homepage. Its service worker also uses the cache name `fineducation-v27`, matching the live service-worker response. The second repository does not contain a root `manifest.webmanifest` or `thank-you.html` at the checked paths.
+
+### Significance
+This is strong evidence that the custom domain's currently served homepage and service worker correspond to the separate FINEDUCATION-FINANCE-APP repository, not the intended FINEDUCATION-INSTITUTE- repository's latest Main files. Both repositories declaring the same custom domain is a configuration conflict that must be resolved at the GitHub Pages ownership/source level. The connector does not expose the Pages settings endpoint, so the actual active Pages configuration still cannot be asserted from this session alone.
+
+### Safety decision
+- Do not delete, rename, or edit the second repository's CNAME or files without an explicit scope decision and verified Pages settings; it may be the currently active site.
+- Do not create a third Pages workflow or change DNS as a workaround.
+- In GitHub, inspect Settings → Pages for both repositories. Confirm which repository currently owns the custom domain and which source is published. The intended destination is the FINEDUCATION-INSTITUTE- repository, branch `main`, root output, on the sole approved domain `fineducationinstitute.online`.
+- Only after confirming the active Pages owner/source should the domain be detached from the unintended repository and attached to the intended repository using GitHub's supported Pages settings, then deploy and recheck the homepage, manifest, service worker and thank-you page.
+
+This investigation was read-only. No repository other than this audit document was changed; no Pages settings, DNS, hosting, Supabase, Razorpay or production data were modified.
