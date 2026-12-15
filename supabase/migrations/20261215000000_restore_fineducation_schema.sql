@@ -572,8 +572,10 @@ with check ((select auth.uid()) = user_id);
 -- Consolidate overlapping SELECT policies while preserving public reads and admin writes.
 drop policy if exists "Admin manage featured funds" on public.featured_funds;
 drop policy if exists "Public read published featured funds" on public.featured_funds;
-create policy "Read published featured funds or admin" on public.featured_funds
-for select to anon, authenticated using (is_published or (select is_current_user_admin()));
+create policy "Public read published featured funds" on public.featured_funds
+for select to anon, authenticated using (is_published);
+create policy "Admin read all featured funds" on public.featured_funds
+for select to authenticated using ((select public.is_current_user_admin()));
 create policy "Admin insert featured funds" on public.featured_funds
 for insert to authenticated with check ((select is_current_user_admin()));
 create policy "Admin update featured funds" on public.featured_funds
@@ -583,8 +585,10 @@ for delete to authenticated using ((select is_current_user_admin()));
 
 drop policy if exists "Admin manage IPOs" on public.ipo_updates;
 drop policy if exists "Public read published IPOs" on public.ipo_updates;
-create policy "Read published IPOs or admin" on public.ipo_updates
-for select to anon, authenticated using (is_published or (select is_current_user_admin()));
+create policy "Public read published IPOs" on public.ipo_updates
+for select to anon, authenticated using (is_published);
+create policy "Admin read all IPOs" on public.ipo_updates
+for select to authenticated using ((select public.is_current_user_admin()));
 create policy "Admin insert IPOs" on public.ipo_updates
 for insert to authenticated with check ((select is_current_user_admin()));
 create policy "Admin update IPOs" on public.ipo_updates
@@ -594,8 +598,10 @@ for delete to authenticated using ((select is_current_user_admin()));
 
 drop policy if exists "Admin manage NFOs" on public.nfo_updates;
 drop policy if exists "Public read published NFOs" on public.nfo_updates;
-create policy "Read published NFOs or admin" on public.nfo_updates
-for select to anon, authenticated using (is_published or (select is_current_user_admin()));
+create policy "Public read published NFOs" on public.nfo_updates
+for select to anon, authenticated using (is_published);
+create policy "Admin read all NFOs" on public.nfo_updates
+for select to authenticated using ((select public.is_current_user_admin()));
 create policy "Admin insert NFOs" on public.nfo_updates
 for insert to authenticated with check ((select is_current_user_admin()));
 create policy "Admin update NFOs" on public.nfo_updates
