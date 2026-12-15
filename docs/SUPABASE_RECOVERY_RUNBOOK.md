@@ -139,3 +139,42 @@ The active `backfill-amfi-nav` function:
 - Uses a wildcard CORS origin. The endpoint still requires a valid authenticated Admin token, but the allowed origin should be narrowed to the approved FINEDUCATION domains when the function is next revised and deployed.
 
 No Edge Function was invoked and no data import was run during this inspection.
+
+
+## Recovery design review — original migrations and active functions
+
+Read-only inspection of the retained migration history confirms that the prior schema definitions are recoverable from the database migration ledger; the destructive final migration is the only recorded migration that removes the feature tables and profile objects.
+
+### Recoverable schema inventory from retained migration SQL
+
+- `profiles`: `user_id` FK to `auth.users`, full name, mobile, photo path, masked PAN, consent metadata, role constrained to `user|admin`, timestamps. The original migration grants authenticated users select and limited-column update only; the role column is not in the update grant.
+- `profile_identity`: encrypted PAN ciphertext and encryption version. Original migration intended service-role-only access. A later migration moved it from the private schema to `public`, retaining service-role-only table grants. Keep PAN out of browser-readable profile data.
+- Mutual-fund data: `schemes`, `nav_history`, `scheme_returns`, `scheme_meta`; public read only, service-role writes. Historical return calculation is performed by `refresh_scheme_returns(text)`.
+- Customer data: `fund_watchlist` and `portfolio_holdings`, with owner-scoped RLS policies based on `auth.uid()`.
+- Market information: `nfo_updates`, `ipo_updates`, and `featured_funds`, with published-row public reads and Admin-only writes in the retained policy migrations.
+- The `avatars` bucket is private, JPEG-only, 300 KB maximum, with owner-folder policies.
+
+### Additional active-function risks found
+
+1. `save-profile-identity` validates the session and PAN format, encrypts PAN with AES-GCM, then upserts both `profile_identity` and `profiles`. It currently cannot complete because both tables are absent.
+2. Its profile upsert omits the `role` field. Because the table definition gives `role` a default of `user`, this upsert must be reviewed and changed to a non-role-mutating update/upsert strategy before restoring or enabling the function; otherwise an existing Admin profile could be at risk of role demotion depending on PostgREST upsert semantics.
+3. `sync-amfi-nav` and `backfill-amfi-nav` both depend on the missing `is_current_user_admin()` RPC and missing NAV tables/function. Neither was invoked.
+4. `delete-account` authenticates the caller, removes avatar objects under that user's folder, then deletes the Auth user. It does not require any of the dropped public profile tables, but its CORS origin is currently wildcard and should be restricted before browser integration.
+
+### Backup and restore gate
+
+The Supabase backup documentation states that automatic daily backups are available for Pro, Team and Enterprise plans; Free projects should maintain exports. Storage object bytes are not included in database backups. The connected toolset does not expose a backup-list/export operation for this project, so backup availability has **not** been verified here.
+
+Before any DDL:
+1. In Supabase Dashboard open **Database → Backups** and verify a usable backup timestamp, or export a logical backup with the Supabase CLI.
+2. Separately verify the Storage object backup/export for the private `avatars` bucket; database backup alone does not preserve Storage object bytes.
+3. Record the approved recovery point and confirm whether the project is intended to be production or a development-only project.
+4. Only then prepare and review forward-only migrations; do not replay the destructive removal migration.
+
+### Current execution state
+
+- Project is `ACTIVE_HEALTHY`, PostgreSQL 17.
+- All inspected application tables in `public` are absent; the platform's `auth`, `storage`, and system schemas remain.
+- Auth user count is zero from the prior audit.
+- Supabase project security/performance/health issue checks currently report no findings, but that does not mean the missing application schema or Edge Function dependencies are healthy.
+- No database DDL/DML, backup restore, Auth configuration change, Edge Function invocation/deployment, or production frontend integration was performed during this review.
