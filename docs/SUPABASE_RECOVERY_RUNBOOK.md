@@ -268,3 +268,28 @@ A read-only query returned the two existing buckets and their metadata. The `sto
 ### Execution gate
 
 No database backup or Storage backup was verified through the available connected tools. Do not apply the recovery migration until the owner confirms the correct production project mapping and verifies a restorable database backup and any required Storage backup in Supabase Dashboard. The frontend/backend project mapping must be deliberately configured and documented before implementing Auth or profile workflows.
+
+
+## Edge Function source review — 2026-12-15
+
+Read-only source review of the four deployed functions was completed. No function was modified or redeployed.
+
+### Confirmed findings
+- All four functions are deployed with JWT verification enabled.
+- All four source files currently set `Access-Control-Allow-Origin: *`. Restrict this to explicitly approved production/development origins before exposing browser calls; do not guess origins.
+- `save-profile-identity` validates the caller JWT, name, mobile, PAN format, consent and a 32-byte base64 PAN encryption key. It encrypts PAN using AES-GCM and writes to `profile_identity` and `profiles`, which are currently absent.
+- The profile upsert sends user-editable fields but does not send `role`. Before restoring the table, confirm a database default and trigger prevent role escalation; profile edits must never permit a caller to set or reset a privileged role.
+- `sync-amfi-nav` and `backfill-amfi-nav` require the missing `is_current_user_admin` RPC and the missing schemes/NAV tables. They are not currently operational end-to-end.
+- `delete-account` requires explicit `DELETE` confirmation and removes avatar files before deleting the Auth user. It lists at most 1,000 objects in the user's avatar folder and does not paginate; update and test this before relying on it for users with larger folders.
+- Storage policies currently permit public read only for `featured-posters`, and owner-scoped operations for `avatars`. These policies were inspected read-only and not changed.
+
+### Next safe implementation tasks
+1. Confirm the exact production and development web origins and the intended Supabase project mapping.
+2. Finalize the forward-recovery schema and verify role defaults, signup trigger, RLS, grants and private PAN access before applying it.
+3. Update all four functions' CORS policy to the approved origins; keep JWT verification enabled.
+4. Harden profile upsert so role assignment is exclusively privileged and audited.
+5. Add pagination to avatar deletion and test with a disposable account.
+6. Validate AMFI parser output against a current source sample before enabling NAV imports.
+7. Run security advisors and end-to-end tests after schema recovery.
+
+No database migration, Auth mutation, Storage mutation, or Edge Function deployment was performed in this review.
