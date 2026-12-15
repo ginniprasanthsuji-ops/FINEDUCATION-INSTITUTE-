@@ -244,3 +244,17 @@ A live, uncached fetch was performed against the custom domain after the PWA com
 The public homepage is reachable, but the new PWA assets committed to `main` are not present on the production domain. Therefore the latest PWA commit is **not deployed/served by the custom domain**. This is direct production-fetch evidence, not an assumption based on GitHub status.
 
 The GitHub repository connection available for this audit did not expose the Pages configuration endpoint or a Pages deployment action. No deployment workflow was triggered and no hosting/DNS settings were changed. Next deployment step requires confirming the repository's configured Pages source (branch/folder or GitHub Actions) and its deployment permissions, then publishing from the intended source and rechecking the custom domain. Do not claim PWA deployment until the two asset URLs return HTTP 200 and the service worker is registered in a real browser.
+
+
+## Follow-up live PWA asset verification — 2026-12-15
+
+A fresh uncached production fetch was performed after the earlier 404 check:
+- `https://fineducation.space/manifest.webmanifest` returned HTTP **200** with content type `application/manifest+json`.
+- `https://fineducation.space/service-worker.js` returned HTTP **200** with content type `application/javascript`.
+- `https://fineducation.space/` returned HTTP **200`; the live page metadata identifies the FINEDUCATION title and SVG favicon.
+- GitHub read-back of `main/index.html` confirms the manifest link and secure-context service-worker registration code remain present.
+
+### Updated deployment conclusion
+The two previously missing PWA assets are now being served by the production custom domain. This supersedes the earlier 404 deployment observation. The asset availability is verified, but a real browser registration/installability check, Lighthouse audit, Android/iOS installation test, and offline navigation test remain outstanding. The manifest currently declares the SVG icon only; PNG 192×192, PNG 512×512 and an Apple touch icon are still recommended for broad platform compatibility.
+
+No repository code, hosting configuration, Supabase database, Auth, Storage or Edge Function was changed during this verification. This section records live read-only checks only.
