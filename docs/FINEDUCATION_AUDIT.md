@@ -213,3 +213,21 @@ A recursive read-only inventory of the current `main` tree and a fresh static sc
 - Customer OTP, Supabase browser integration, secure Admin CRM and staff portal remain unverified/not implemented.
 - These are static repository checks only. No browser runtime, Lighthouse, accessibility, mobile-device, build or deployment test was run.
 - No application source files or Supabase resources were changed by this follow-up inventory; only this audit document was updated. No Supabase database or Storage operation was performed.
+
+
+## PWA foundation implementation — 2026-12-15
+
+An additive PWA foundation was committed to `main`:
+- Added `manifest.webmanifest` with app name, standalone display mode, theme/background colours and relative start/scope paths.
+- Added `assets/fineducation-icon.svg` as the initial scalable app icon.
+- Added `service-worker.js` with a narrowly scoped app-shell cache and network-first navigation fallback. It only handles same-origin GET requests; it does not intercept external services or submit/cache form data.
+- Updated `index.html` to link the manifest/icon and register the service worker on secure contexts.
+
+### Verification and remaining work
+- GitHub read-back confirmed the manifest link and service-worker registration code are present.
+- The latest PWA commit has no GitHub Actions push workflow run and no reported commit status checks.
+- No live domain/browser test, Lighthouse PWA audit, Android install prompt test, iOS home-screen test, offline navigation test, or deployment confirmation has been performed.
+- The icon is currently SVG only; add platform-tested PNG icons (including 192×192 and 512×512) and Apple touch icon before declaring broad install compatibility.
+- Offline support is limited to the public app shell. Market data, external PDF library, WhatsApp enquiry delivery, corporate desk and any future authenticated workflows require separate online handling.
+- This PWA foundation does not implement OTP, Supabase authentication, Admin CRM, staff portal, or backend data workflows.
+- No Supabase database, Auth, Storage or Edge Function changes were made.
