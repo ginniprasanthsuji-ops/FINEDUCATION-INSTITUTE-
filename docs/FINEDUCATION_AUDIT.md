@@ -188,3 +188,28 @@ Do not attempt to reverse the destructive migration by guessing or replaying old
 - Admin role/RBAC: NOT IMPLEMENTED in current schema.
 - AMFI NAV sync: function deployed, but backing tables are absent; NOT OPERATIONAL until restored and tested.
 - No database writes or migrations were performed during this investigation.
+
+
+## Follow-up frontend and PWA inventory — 2026-12-15
+
+A recursive read-only inventory of the current `main` tree and a fresh static scan of `index.html` were completed.
+
+### Repository inventory
+- The recursive Git tree is complete (not truncated).
+- Root contains `index.html`, `corporate-desk.html`, `README.md`, `AGENTS.md`, two market JSON files, two image assets, audit/recovery documentation and one recovery SQL migration.
+- No `package.json`, lockfile, test configuration, build configuration, `manifest.json`, service-worker file, or separate application source directory is present in the current tree.
+
+### PWA and frontend integration checks
+- `index.html` contains four script tags, including inline scripts and the jsPDF CDN script.
+- No web-app manifest link was found.
+- No service-worker registration or service-worker reference was found.
+- No `navigator.serviceWorker` or `manifest.json` reference was found.
+- No Supabase client initialization or Auth API call was found in the public page. The only Supabase reference is a public image asset URL hosted under a different project reference; it is not evidence of an application backend connection.
+- The page contains a form with id `authForm`, but its existing submit handler is the previously documented WhatsApp enquiry flow, not customer authentication.
+- No Admin text was found in the current public `index.html` scan.
+
+### Result and limitations
+- Customer PWA installability and offline/background functionality are **not implemented or not evidenced in this repository** as of this scan.
+- Customer OTP, Supabase browser integration, secure Admin CRM and staff portal remain unverified/not implemented.
+- These are static repository checks only. No browser runtime, Lighthouse, accessibility, mobile-device, build or deployment test was run.
+- No files were changed by this follow-up inventory, and no Supabase database or Storage operation was performed.
