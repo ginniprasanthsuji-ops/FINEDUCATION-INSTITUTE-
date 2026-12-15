@@ -1,0 +1,96 @@
+# FINEDUCATION INSTITUTE — Initial Repository Audit
+
+**Audit date:** 2026-12-15  
+**Repository:** https://github.com/ginniprasanthsuji-ops/FINEDUCATION-INSTITUTE-  
+**Branch:** `main` (default branch verified)  
+**Website:** https://fineducationinstitute.online/
+
+## Executive summary
+
+The repository currently appears to be a static HTML website rather than the Next.js/Supabase application described in the proposed target architecture. The root contains a large `index.html`, a separate `corporate-desk.html`, static JSON market data, and an `assets/` directory. No application source tree, package manifest, Supabase migration directory, or test configuration was visible in the inspected root listing.
+
+The existing public website must be preserved and extended incrementally. No public Admin navigation entry was found in the inspected `index.html`; its Login / Sign Up modal explicitly describes itself as an enquiry form, not a real account login. Therefore, that customer enquiry flow must not be removed or misidentified as an Admin entry.
+
+## Repository findings
+
+### Repository and branch
+- Repository: `ginniprasanthsuji-ops/FINEDUCATION-INSTITUTE-`
+- Default branch: `main`
+- Repository language reported by GitHub: HTML
+- Root files inspected: `AGENTS.md`, `README.md`, `index.html`, `corporate-desk.html`, market JSON files and `assets/` listing.
+
+### Existing project instructions
+- Existing `AGENTS.md` described a different product named Stamped, with Next.js, merchant roles and loyalty stamp rules.
+- Those instructions conflict with FINEDUCATION and must not guide this project.
+
+### Public website
+- `index.html` is approximately 88 KB and contains a single-page website with embedded CSS and JavaScript.
+- Existing bottom navigation includes Home, Services, Calculators, Learn, Contact and Profile.
+- Existing sections include Services, About, Daily Stock Recommendation, Market Updates, Useful Websites, Future Goals/calculators, Professional Profile and SIP Research.
+- Existing customer Login / Sign Up modal sends an enquiry to WhatsApp. Its own UI says it is not a real account login.
+- No string or link labelled Admin was found in the inspected `index.html`.
+- Existing enquiry form and customer-facing navigation should be preserved.
+
+### Existing service content requiring scope review
+The current `index.html` includes enquiries for Mutual Funds, Insurance, Financial Education, Loans, ITR/Tax Support, GST Support, Accounts & Bookkeeping and Business Documentation.
+The current `corporate-desk.html` includes Accounts & Bookkeeping, GST Support, MIS & Business Reports, Cash Flow Management, ITR & Tax Support and Business Documentation.
+The target specification limits the product scope to Mutual Funds, Stocks & Financial Education, Insurance and Loans, and explicitly removes GST and Accounts & MIS. Review all routes, search text, forms, navigation, links and dependencies before removing or replacing out-of-scope modules. Do not accidentally remove unrelated customer options.
+
+### Compliance issue identified
+The current Daily Stock Recommendation area contains legacy wording referring to targets and stop-loss levels. This conflicts with the approved education-only stock policy because FINEDUCATION does not have SEBI Research Analyst registration. Replace prohibited recommendation language with factual educational company information and the required education-only disclaimer. Do not present personalised buy/sell calls, targets or stop-loss instructions.
+
+### Data and integrations
+- `market-research.json` and `market-updates.json` are present in the repository root.
+- The inspected HTML contains a Supabase Storage image URL, but no Supabase application configuration was found in the inspected root files.
+- The website's current enquiry form uses WhatsApp click-to-chat; this does not establish a WhatsApp Business API integration.
+- The root listing did not show a package manifest, application source directory, migrations folder or automated test setup.
+
+## Supabase environment inspection
+
+A connected Supabase project named `finedu.inst@gmail.com's Project` was returned:
+- Project reference: `jlxyprsbyoxxrzeemlag`
+- Region: `ap-south-1`
+- Status: `ACTIVE_HEALTHY`
+
+The project reports a migration history containing earlier profile/auth/storage, fund-data, portfolio, NFO/IPO and RLS-related migration entries, followed by `remove_7_phase_fineducation_features_restore_legacy_app`.
+
+However:
+- The public-schema table listing returned no application tables.
+- A read-only information_schema query showed platform schemas (auth, storage, realtime, etc.) but no application tables in public.
+- Four active Edge Functions were listed: `sync-amfi-nav`, `delete-account`, `backfill-amfi-nav`, and `save-profile-identity`.
+- Supabase security/performance/health checks returned no findings in the available check response.
+
+**Important:** The project reference must be matched against the repository's intended environment before any DDL or data changes. Do not run migrations until this mapping and the unexpected absence of public application tables are resolved.
+
+## Current feature status (evidence-based)
+
+| Area | Initial finding |
+|---|---|
+| Public website | Existing static HTML website |
+| Customer enquiry | WhatsApp enquiry form; not verified account authentication |
+| Customer PWA | Not verified from inspected root files |
+| Admin public option | No Admin entry found in inspected index.html |
+| Secure Admin CRM | Not verified in repository |
+| Staff portal | Not verified |
+| Supabase app schema | No public application tables returned |
+| Supabase Edge Functions | Four active functions listed |
+| WhatsApp Business API | Not verified; click-to-chat only observed |
+| Payments | Not verified |
+| Automated tests/build | No package/test configuration visible in inspected root |
+| Multilingual customer app | Existing corporate desk has Telugu content; full three-language app not verified |
+
+## Safe implementation order
+
+1. Correct repository-specific instructions and preserve the existing website.
+2. Inventory all existing customer options and routes; establish regression checks.
+3. Verify the intended Supabase project and reconcile migration history versus current schema.
+4. Inspect all current UI strings and remove only explicitly out-of-scope services; retain permitted existing options.
+5. Replace non-compliant stock recommendation wording with education-only content.
+6. Design authentication, RBAC and customer CRM schema only after database/environment verification.
+7. Implement customer and admin workflows incrementally, reusing the existing website.
+8. Add integrations only with verified provider credentials and delivery callbacks.
+9. Run available automated checks; introduce tests/build tooling only if compatible with the repository architecture.
+
+## Limitations
+
+This is an initial remote repository and connected-project audit. The GitHub connector provides file reads/writes but does not provide a local checkout, browser interaction, package installation or execution of the repository's test/build commands in this audit. No code test or production deployment is claimed.
