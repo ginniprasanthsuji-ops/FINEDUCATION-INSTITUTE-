@@ -32,3 +32,26 @@ Commit: `21fbfd83912cc4706ffd0790c6868df481a870cc`
 - No Supabase SQL migration applied.
 - No data changed.
 - Production execution remains blocked on verified database restore capability, separate Storage backup, and confirmation that the production website is connected to this exact Supabase project.
+
+
+## Live Supabase verification — 2026-12-15
+
+Read-only inspection of project `jlxyprsbyoxxrzeemlag` (ACTIVE_HEALTHY, PostgreSQL 17.12) found:
+
+- The public schema currently contains **zero tables**. The migration ledger still has 19 entries, including the destructive final migration `20261214092354`. This confirms schema/ledger drift: migration history says the earlier feature migrations ran, but the current public schema is empty.
+- No non-internal triggers were returned for the inspected `auth`, `public`, or `storage` schemas. In particular, no live Auth signup-to-profile trigger was found.
+- The only application routines currently visible in `public` are `refresh_scheme_returns(text)` and `rls_auto_enable()`; the reconstructed `handle_new_auth_user()` and `is_current_user_admin()` are not currently present.
+- Current Storage buckets:
+  - `avatars`: private; 300 KiB limit; JPEG only.
+  - `featured-posters`: public; 5 MiB limit; JPEG, PNG, WebP.
+- Current Storage policies:
+  - `avatars`: authenticated users can SELECT/INSERT/UPDATE/DELETE only objects whose first folder component equals their own `auth.uid()`.
+  - `featured-posters`: public SELECT policy.
+- Storage object-table grants include INSERT/UPDATE/DELETE/SELECT for anon and authenticated roles. RLS policies still constrain row access; do not broaden these policies. The public bucket intentionally exposes featured poster objects.
+- No Storage configuration or policies were changed during this inspection.
+
+## Consequence
+
+The live database does not currently have the restored application tables or Auth profile trigger. A customer signup flow that depends on `public.profiles` cannot be assumed to work against this project until recovery is safely completed and tested. The existing Storage buckets and policies are present and should be preserved unless a separately reviewed change is required.
+
+This remains a read-only inspection. No migration, SQL DDL, Auth setting, Storage setting, or Edge Function was changed. Backup/restore and production frontend-to-project mapping are still unverified; do not apply the recovery migration yet.
