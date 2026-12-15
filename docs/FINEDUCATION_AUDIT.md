@@ -334,3 +334,19 @@ This recheck is read-only apart from this documentation commit. No production da
 ## Official domain lock — 2026-12-15
 
 The sole approved production domain for all FINEDUCATION INSTITUTE work is `https://fineducationinstitute.online/`. This supersedes historical references in earlier audit entries to `fineducation.space`. Do not configure, publish, test, or link new FINEDUCATION work to any other domain. The repository custom-domain file (`CNAME`) must match `fineducationinstitute.online`. Payment page, thank-you page, Razorpay callback URLs, PWA manifest/service worker scope, canonical metadata and all customer/admin routes must use this same domain. A domain-file change alone does not prove DNS, hosting, SSL or production deployment; verify each independently before claiming the domain is live.
+
+
+## Official .online live deployment recheck — 2026-12-15
+
+Fresh uncached public fetches were performed against the sole approved domain, `fineducationinstitute.online`:
+- `https://fineducationinstitute.online/` returned HTTP **200**, but the served page title/content identify it as **FINEDUCATION FINANCE APP**, not the FINEDUCATION INSTITUTE homepage represented by the current `main/index.html`. This is a production/source mismatch; do not assume the latest Main homepage is deployed.
+- `https://fineducationinstitute.online/service-worker.js` returned HTTP **200** and JavaScript content.
+- `https://fineducationinstitute.online/thank-you.html` returned HTTP **404** (GitHub Pages “File not found”).
+- `https://fineducationinstitute.online/manifest.webmanifest` returned HTTP **404** (GitHub Pages “File not found”).
+
+### Deployment conclusion and next action
+The custom domain is resolving to a GitHub Pages response, but the currently served content is not aligned with the latest Main branch website files. The service-worker URL exists, but the manifest and Thank You page do not. Therefore the production deployment is **not complete** and PWA/payment redirect readiness must not be claimed.
+
+The repository connector still does not expose the GitHub Pages configuration/deployment settings endpoint. Do not change DNS records or publish another domain. Next, inspect the repository's Pages source and deployment workflow/permissions in GitHub Settings, ensure the intended source is `main` with the correct root output, trigger a deployment only after that configuration is confirmed, then re-fetch the four exact `.online` URLs. Keep all work on `main` and the sole approved domain `fineducationinstitute.online`.
+
+This check was read-only against production. No DNS, hosting, Razorpay, Supabase, or user data settings were changed.
