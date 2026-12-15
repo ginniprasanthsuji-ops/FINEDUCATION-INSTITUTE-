@@ -211,3 +211,38 @@ A direct `pg_event_trigger` catalog read confirms the `ensure_rls` event trigger
 The exact retained definition of `public.refresh_scheme_returns(text)` was inspected. It reads `public.schemes` and `public.nav_history`, then upserts `public.scheme_returns`; those dependencies are currently absent. Its EXECUTE privileges are limited to `postgres`, `service_role`, and `supabase_admin` in the inspected role catalog; `authenticated` and `anon` are not listed. Do not call it until its dependent tables and expected calculations have been restored and validated.
 
 No function, event trigger, policy, or grant was changed.
+
+## Additional Edge Function and migration-source audit — 2026-12-15
+
+The current Supabase project and migration ledger were re-read. The ledger exposes 19 version/name records, but the connected `list_migrations` operation does not return the original SQL bodies. Therefore, do not claim that the complete historical SQL source has been recovered from this listing alone. Before producing a reconstruction migration, obtain the original migration files from the former authoring workspace/repository or another trusted source, and compare each definition with the live catalog.
+
+### Edge Function review
+
+Read-only source inspection of all four active functions confirms:
+
+- `save-profile-identity` (version 3): validates the JWT, name, mobile, PAN format and consent; encrypts PAN with AES-GCM; writes `profile_identity` and `profiles` using service-role access. Its profile upsert omits `role`, which must be redesigned so it cannot overwrite an Admin role. It currently uses wildcard CORS.
+- `sync-amfi-nav` (version 3): validates the user JWT and calls the missing `is_current_user_admin` RPC, then imports AMFI NAVAll data into missing `schemes` and `nav_history` tables and calls `refresh_scheme_returns`. It currently uses wildcard CORS.
+- `backfill-amfi-nav` (version 1): validates the JWT and missing Admin RPC, restricts the requested historical range to 1–30 days, imports AMFI history, and calls the missing NAV tables/function. It currently uses wildcard CORS.
+- `delete-account` (version 1): validates the JWT and explicit DELETE confirmation, removes avatar objects under the caller's folder, and deletes the Auth user. It currently uses wildcard CORS. Its avatar cleanup lists at most 1,000 objects and does not paginate; verify this before relying on it for accounts with larger avatar folders.
+
+### Security and correctness work required before any function is exposed to the website
+
+1. Restrict CORS to the approved FINEDUCATION production and development origins; do not guess additional domains.
+2. Change profile persistence so user-editable profile fields are updated without writing or resetting `role`. Admin role assignment must be a separate, audited privileged process.
+3. Keep PAN ciphertext and encryption keys server-side; never return PAN or ciphertext to the browser or log it.
+4. Restore and test the Admin authorization RPC with a least-privilege design. Do not rely on user-editable Auth metadata for role authorization.
+5. Validate AMFI source parser output, duplicate/idempotent upserts, date ranges, and return calculations using a known test sample before enabling either sync function.
+6. Add pagination and a safe failure/retry strategy to avatar deletion, and test with a disposable Auth user and test objects.
+7. Keep `verify_jwt=true` for these user-facing functions unless a documented alternative authentication design is reviewed.
+
+### Backup documentation and account plan
+
+Current Supabase documentation says automatic daily database backups are provided on Pro, Team, and Enterprise plans; Free projects should export backups regularly. Database backups do not include Storage object bytes. The current project tools do not expose a backup listing/export operation, and the organization plan/backup availability has not been verified. The private `avatars` bucket therefore needs a separate object export/backup.
+
+### Current status
+
+- No Edge Function was invoked, changed, or redeployed.
+- No secrets or API keys were copied into the repository or this runbook.
+- No SQL migration or data write was executed.
+- No backup or restore was initiated.
+- No website deployment or production backend mapping is claimed.
