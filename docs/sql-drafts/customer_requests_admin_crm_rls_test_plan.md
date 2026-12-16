@@ -37,6 +37,8 @@ Also run anonymous/no-session checks.
 14. Direct PostgREST insert with an unknown `form_data` key is rejected by the database trigger.
 15. Category-specific form keys are accepted only for their matching category; e.g. ITR keys cannot be submitted for a SIP request.
 16. Nested objects/arrays, oversized values, obvious PAN-like values, 12-digit Aadhaar-like values, and prohibited identity/bank fields are rejected. Regex checks are only heuristic; they do not detect every possible OTP or sensitive-data format.
+16A. Missing mandatory SIP/ITR fields, empty required values, SIP amounts below ₹100, malformed month values, and invalid SIP dates are rejected by the database trigger.
+16B. Valid category-specific mandatory fields are accepted; optional blank form fields are omitted by the API adapter.
 17. Customer A cannot call status-history RPC for Customer B's request; response is not found and reveals no ownership information.
 18. Customer-safe status history never includes actor IDs, admin notes, or private event details.
 
