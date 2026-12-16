@@ -460,6 +460,106 @@ revoke all on private.customer_request_admin_notes from public, anon, authentica
 revoke all on private.customer_request_idempotency from public, anon, authenticated;
 revoke all on private.customer_request_rate_limits from public, anon, authenticated;
 
+
+-- Database-level mandatory form checks. These are required because authenticated
+-- users can call the public create RPC directly, bypassing Edge Function checks.
+create or replace function private.validate_required_customer_request_fields()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, private, public
+as $required_fields$
+declare
+  required_keys text[];
+  required_key text;
+  amount_text text;
+  amount_value numeric;
+  month_text text;
+begin
+  required_keys := case new.category
+    when 'sip_registration' then array['sipAmount']
+    when 'sip_start' then array['sipStartMonth','sipStartAmount']
+    when 'sip_pause' then array['sipPauseMonth']
+    when 'sip_date_change' then array['sipCurrentDate','sipNewDate','sipEffectiveMonth']
+    when 'sip_topup' then array['sipCurrentAmount','sipNewAmount','sipEffectiveMonth']
+    when 'itr_support' then array['itrYear','itrIncome']
+    else array[]::text[]
+  end;
+
+  foreach required_key in array required_keys loop
+    if not (new.form_data ? required_key)
+       or nullif(trim(new.form_data ->> required_key), '') is null then
+      raise exception using errcode = '22023', message = 'required_form_field_missing';
+    end if;
+  end loop;
+
+  if new.category = 'sip_registration' then
+    amount_text := new.form_data ->> 'sipAmount';
+  elsif new.category = 'sip_start' then
+    amount_text := new.form_data ->> 'sipStartAmount';
+  elsif new.category = 'sip_topup' then
+    amount_text := new.form_data ->> 'sipNewAmount';
+  else
+    amount_text := null;
+  end if;
+
+  if amount_text is not null then
+    if amount_text !~ '^[0-9]+([.][0-9]{1,2})?$' then
+      raise exception using errcode = '22023', message = 'invalid_sip_amount';
+    end if;
+    amount_value := amount_text::numeric;
+    if amount_value < 100 or amount_value > 10000000 then
+      raise exception using errcode = '22023', message = 'invalid_sip_amount';
+    end if;
+  end if;
+
+  if new.category = 'sip_topup' then
+    amount_text := new.form_data ->> 'sipCurrentAmount';
+    if amount_text !~ '^[0-9]+([.][0-9]{1,2})?$' then
+      raise exception using errcode = '22023', message = 'invalid_current_sip_amount';
+    end if;
+    amount_value := amount_text::numeric;
+    if amount_value < 100 or amount_value > 10000000 then
+      raise exception using errcode = '22023', message = 'invalid_current_sip_amount';
+    end if;
+  end if;
+
+  if new.category = 'sip_start' then
+    month_text := new.form_data ->> 'sipStartMonth';
+  elsif new.category = 'sip_pause' then
+    month_text := new.form_data ->> 'sipPauseMonth';
+  elsif new.category in ('sip_date_change','sip_topup') then
+    month_text := new.form_data ->> 'sipEffectiveMonth';
+  else
+    month_text := null;
+  end if;
+  if month_text is not null and month_text !~ '^[0-9]{4}-(0[1-9]|1[0-2])$' then
+    raise exception using errcode = '22023', message = 'invalid_effective_month';
+  end if;
+
+  if new.category = 'sip_date_change' and (
+    coalesce(new.form_data ->> 'sipCurrentDate', '') !~ '^([1-9]|1[0-9]|2[0-8])$'
+    or coalesce(new.form_data ->> 'sipNewDate', '') !~ '^([1-9]|1[0-9]|2[0-8])$'
+  ) then
+    raise exception using errcode = '22023', message = 'invalid_sip_date';
+  end if;
+
+  if new.category = 'sip_registration'
+     and nullif(new.form_data ->> 'sipDate', '') is not null
+     and (new.form_data ->> 'sipDate') !~ '^([1-9]|1[0-9]|2[0-8])$' then
+    raise exception using errcode = '22023', message = 'invalid_sip_date';
+  end if;
+
+  return new;
+end;
+$required_fields$;
+revoke all on function private.validate_required_customer_request_fields() from public, anon, authenticated;
+
+drop trigger if exists customer_requests_validate_required_fields on public.customer_requests;
+create trigger customer_requests_validate_required_fields
+before insert or update of category, form_data on public.customer_requests
+for each row execute function private.validate_required_customer_request_fields();
+
+
 commit;
 
 -- Trusted operator bootstrap is a separate, manually reviewed operation:
