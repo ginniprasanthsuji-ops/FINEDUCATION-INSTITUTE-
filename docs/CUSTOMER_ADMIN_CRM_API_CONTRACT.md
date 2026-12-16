@@ -57,9 +57,9 @@ No anonymous route may list, retrieve, or mutate customer requests.
   "subject": "New SIP registration enquiry",
   "details": "Please contact me about starting a monthly SIP.",
   "form_data": {
-    "monthly_amount": 1000,
-    "preferred_date": 5,
-    "investment_horizon": "long_term"
+    "sipAmount": 1000,
+    "sipDate": "5",
+    "sipDuration": "5–10 సంవత్సరాలు"
   },
   "idempotency_key": "client-generated-random-uuid"
 }
@@ -72,7 +72,7 @@ The example is sample data only. The authenticated user ID is taken from the ver
 - Trim and length-check subject/details; reject empty or oversized values.
 - Validate each category's form fields against a category-specific schema. Reject unknown keys rather than accepting arbitrary JSON.
 - Reject identity/payment secrets and sensitive fields, including PAN, Aadhaar, bank account/IFSC, OTP, password, full folio, and uploaded document contents.
-- Enforce request-body size, rate limits, and idempotency.
+- Enforce request-body size, rate limits, and idempotency. Durable idempotency storage/atomic create handling is still a separate prerequisite; it is not present in the current SQL draft.
 - Set owner ID, request number, initial status, timestamps, and audit event on the server/database.
 - Return only request ID, request number, category, subject, status, and timestamps needed by the customer UI.
 
@@ -92,7 +92,7 @@ Never return:
 - private event metadata or internal actor identifiers
 - service-role data, private Storage paths, signed URLs, or other customers' records
 
-The current SQL draft does not yet implement a customer status-history RPC/view. Do not expose the private event table directly to customers.
+The review-only SQL draft now defines `public.get_my_customer_request_status_history(uuid)`. It returns only event type, new status, and timestamp after checking request ownership. Do not expose the private event table directly to customers.
 
 ## 6. Admin request workflow
 
@@ -100,7 +100,7 @@ Suggested status transitions:
 - `submitted` → `in_review` or `closed`
 - `in_review` → `waiting_for_customer`, `resolved`, or `closed`
 - `waiting_for_customer` → `in_review` or `closed`
-- `resolved` → `closed` or (with an audited reopen action) `in_review`
+- `resolved` → `closed`
 - `closed` → no transition by default; reopen only through a dedicated audited operation
 
 Every transition records old status, new status, actor, request ID, and timestamp. The final implementation must enforce the transition matrix server-side; a UI dropdown alone is not enforcement.
@@ -157,4 +157,4 @@ Do not enable uploads as part of this API contract. Before enabling KYC:
 
 ## 11. Current status
 
-This contract is documentation only. No Edge Functions, API routes, Auth settings, database objects, Storage policies, customer persistence, Admin CRM, or KYC upload have been implemented by adding this file. The production project and backup gates remain unresolved.
+This contract is documentation only. No Edge Functions, API routes, Auth settings, database objects, Storage policies, customer persistence, Admin CRM, or KYC upload have been implemented by adding this file. The SQL remains a review-only draft; its idempotency table/atomic create path and runtime validation are not implemented. The production project and backup gates remain unresolved.
