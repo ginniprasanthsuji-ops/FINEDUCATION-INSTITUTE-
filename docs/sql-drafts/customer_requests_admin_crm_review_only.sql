@@ -146,7 +146,7 @@ begin
     raise exception using errcode = '42501', message = 'forbidden';
   end if;
 
-  if p_new_status not in (
+  if p_new_status is null or p_new_status not in (
     'submitted', 'in_review', 'waiting_for_customer', 'resolved', 'closed'
   ) then
     raise exception using errcode = '22023', message = 'invalid_status';
