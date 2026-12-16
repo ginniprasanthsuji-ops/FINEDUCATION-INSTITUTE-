@@ -1,6 +1,6 @@
 # Customer Requests + Admin CRM — RLS test plan
 
-**Status:** Review/test plan only. No live database changes have been made.
+**Status:** Test cases specified but NOT executed. The companion SQL is a review-only draft and still requires disposable-project PostgreSQL syntax/runtime validation. No live database changes have been made.
 **Companion SQL:** `docs/sql-drafts/customer_requests_admin_crm_review_only.sql`
 
 ## Test identities
