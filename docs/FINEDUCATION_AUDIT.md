@@ -380,3 +380,31 @@ This is strong evidence that the custom domain's currently served homepage and s
 - Only after confirming the active Pages owner/source should the domain be detached from the unintended repository and attached to the intended repository using GitHub's supported Pages settings, then deploy and recheck the homepage, manifest, service worker and thank-you page.
 
 This investigation was read-only. No repository other than this audit document was changed; no Pages settings, DNS, hosting, Supabase, Razorpay or production data were modified.
+
+
+## Customer Help Desk frontend implementation — 2026-12-16
+
+An additive customer enquiry section was committed to `main` in `index.html` (commit `72106ae4b5df74f9e15e04e677e9fe9eba105ee0`).
+
+### Implemented in the public page
+- Added a mobile-responsive Customer Help Desk section with complaint, service request and order-status enquiry categories.
+- Added a customer enquiry form with name, mobile number, request type and a short description.
+- Added request types for ITR support and SIP new registration, start, pause, date change, top-up and doubts/enquiries.
+- Form validation prepares a WhatsApp message to the existing published contact number. The customer must review and press Send in WhatsApp.
+- Preserved the existing homepage, services, SIP Calculator/Research, manifest link and service-worker registration.
+- Did not add a public Admin entry point.
+
+### Explicit limitations and safety
+- This is an enquiry hand-off only. It does not save a request in a database, provide authenticated customer order history, or confirm that a service/SIP instruction has been completed.
+- KYC upload is intentionally not enabled. Customer OTP, private storage, access policies/RLS and server-side upload validation must be restored and tested first. Automatic 1 MB compression is not yet implemented.
+- The form warns customers not to submit PAN, Aadhaar, bank details, OTPs or passwords in the WhatsApp enquiry.
+- No Supabase database, Auth, Storage, Edge Function, DNS or hosting configuration was changed.
+
+### Static read-back verification
+- GitHub read-back of `main/index.html` confirms the Customer Help Desk, complaint and order enquiry choices, ITR request, all six SIP request types, WhatsApp submit handler, KYC safety notice, existing SIP Research section, PWA manifest and service-worker registration.
+- These are source-level checks only. No live browser/mobile test, end-to-end WhatsApp delivery test, or automated build/test suite was run after this commit.
+
+### Backend gate remains unresolved
+- The connected Supabase project reference `jlxyprsbyoxxrzeemlag` was previously discovered, but the user has not explicitly confirmed that this is the intended production backend.
+- The last verified database inspection found no public application tables and zero Auth users, despite migration history and deployed Edge Functions.
+- No migration was applied. Before implementing real Customer OTP, request persistence, KYC upload or Admin CRM, verify the target project and prepare a reviewed forward-only recovery migration set with RLS and grants.
