@@ -408,3 +408,23 @@ An additive customer enquiry section was committed to `main` in `index.html` (co
 - The connected Supabase project reference `jlxyprsbyoxxrzeemlag` was previously discovered, but the user has not explicitly confirmed that this is the intended production backend.
 - The last verified database inspection found no public application tables and zero Auth users, despite migration history and deployed Edge Functions.
 - No migration was applied. Before implementing real Customer OTP, request persistence, KYC upload or Admin CRM, verify the target project and prepare a reviewed forward-only recovery migration set with RLS and grants.
+
+
+## Customer request form enhancement — 2026-12-16
+
+The Customer Help Desk on `main` now renders request-specific fields for:
+- New SIP registration: fund / AMC, monthly amount, preferred SIP date and investment horizon.
+- SIP start: fund, optional last four Folio digits, requested start month and current SIP amount.
+- SIP pause: fund, optional last four Folio digits, requested pause month and reason.
+- SIP date change: fund, optional last four Folio digits, current and requested dates, effective month.
+- SIP top-up: fund, optional last four Folio digits, current and requested SIP amounts, effective month.
+- ITR support: assessment year and income source.
+
+Submitted dynamic fields are appended to the WhatsApp draft. The customer must still review and press Send. No customer record is persisted and no request status or service completion is created by this handoff.
+
+### Safety and verification
+- The form explicitly avoids collecting full Folio, PAN, Aadhaar, bank account or OTP details.
+- KYC uploads remain disabled pending verified authentication, private storage and RLS.
+- Static GitHub read-back checks confirmed each request-specific form, dynamic detail inclusion, WhatsApp handoff, KYC warning, SIP Research section and service-worker registration are present.
+- No SQL migration was applied; the restored-schema SQL file remains review-only.
+- No browser execution, live WhatsApp send, customer authentication test or production deployment is claimed.
