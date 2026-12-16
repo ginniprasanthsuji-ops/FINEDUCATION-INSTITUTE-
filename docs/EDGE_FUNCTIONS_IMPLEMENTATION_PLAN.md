@@ -46,6 +46,26 @@ Prefer two separately authorized functions rather than one function with mixed c
 - Reject client-supplied actor IDs and membership claims.
 - Use service-role access only after authentication and active-admin authorization have succeeded; scope every query by the target request ID and validate every field server-side.
 
+## 2A. Exact mapping from the current Help Desk form
+
+The existing `index.html` form is still WhatsApp-only. Its visible option labels must be mapped server-side to the canonical database categories; do not persist the display label as an arbitrary category.
+
+| Existing form option prefix | Canonical category | `form_data` keys |
+|---|---|---|
+| Complaint | `complaint` | `{}` |
+| New Service Request | `service_request` | `{}` |
+| Order Status Enquiry | `order_enquiry` | `{}` |
+| Income Tax Filing | `itr_support` | `itrYear, itrIncome` |
+| SIP New Registration | `sip_registration` | `sipNewFund, sipAmount, sipDate, sipDuration` |
+| SIP Start | `sip_start` | `sipFundName, sipLastFour, sipStartMonth, sipStartAmount` |
+| SIP Pause | `sip_pause` | `sipFundName, sipLastFour, sipPauseMonth, sipPauseReason` |
+| SIP Date Change | `sip_date_change` | `sipFundName, sipLastFour, sipCurrentDate, sipNewDate, sipEffectiveMonth` |
+| SIP Top-up | `sip_topup` | `sipFundName, sipLastFour, sipCurrentAmount, sipNewAmount, sipEffectiveMonth` |
+| SIP Doubts & Enquiry | `sip_enquiry` | `{}` |
+
+For a persisted request, map the display label to the canonical category, the user-entered message to `details`, and a short fixed label to `subject`. Do not put the form's mobile number or full name into free-text details. Customer identity must come from verified Supabase Auth; use the verified Auth phone/profile only after the app has a real OTP session. The current static form has no Auth session and must remain WhatsApp handoff until OTP is implemented.
+
+The current SQL draft now requires the mandatory SIP/ITR keys and validates basic amount/month/date formats. Optional blank fields should be omitted from `form_data` rather than sent as empty strings.
 ## 3. Required shared implementation controls
 
 1. Parse and validate the Authorization header; reject missing or malformed Bearer tokens.
@@ -71,7 +91,7 @@ The review-only SQL draft must be revised and tested before deployment:
 - A customer-safe status history RPC/view that cannot expose private events or actor metadata.
 - Confirm `private` schema is not exposed through the Data API; verify grants and API-exposed schemas.
 - Verify customer ownership RLS, active-admin authorization, and no anonymous access.
-- Add idempotency uniqueness and rate-limit persistence design.
+- Review the updated SQL draft's idempotency, per-user rate-limit, required-field and payload validation logic; verify it by executing the full matrix on a disposable project.
 - Confirm all referenced tables, constraints, indexes, functions, and grants exist in the intended target project.
 
 Do not use the historical SIP restore migration as a substitute for this CRM schema.
