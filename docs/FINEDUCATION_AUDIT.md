@@ -492,3 +492,15 @@ This confirms GitHub Pages accepted and deployed the repository revision. It doe
 - No SQL was executed, no Supabase function was deployed, and no Auth, Storage, secrets, or production settings were changed.
 - PostgreSQL syntax/runtime tests and all RLS/concurrency tests remain NOT executed. The SQL and TypeScript files remain review-only drafts.
 - Production project identity and separate database + Storage backup confirmations remain outstanding gates.
+
+
+## 2026-12-16 — Customer browser OTP/request adapter draft
+
+- Added `docs/code-drafts/customer-portal-client.ts` on Main as a review-only browser integration draft.
+- Uses current Supabase JS Auth patterns for SMS OTP request and verification, then confirms the signed-in user with `auth.getUser()`.
+- Adds Indian mobile normalization, maps all ten existing Help Desk labels to canonical CRM categories, and allow-lists the current six SIP/ITR dynamic form groups.
+- Adds a customer create-request call to the proposed `customer-requests` Edge Function with a caller-retained UUID idempotency key for safe retries.
+- The payload intentionally does not trust or transmit client-supplied user IDs, phone numbers, or display names as identity. Ownership is expected to come from the verified Auth JWT.
+- No publishable key, service-role key, project URL, or SMS provider secret was added to the source.
+- This file is not imported by `index.html`; the live Help Desk remains WhatsApp-only. The draft is not compiled, browser-tested, or connected to a Supabase project.
+- No Auth settings, SQL, Storage, Edge Functions, secrets, or production configuration were changed.
