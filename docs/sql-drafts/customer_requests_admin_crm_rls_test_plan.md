@@ -47,6 +47,7 @@ Also run anonymous/no-session checks.
 - Verify duplicate calls with the same customer + idempotency UUID return the original request and create only one audit event.
 - Verify different customers may use the same UUID without sharing request data.
 - Verify concurrent duplicate calls create exactly one request.
+- Verify reusing an idempotency key with a different category/subject/details/form payload returns `idempotency_key_payload_mismatch` and does not create a second request.
 - Verify the sixth new request inside a 10-minute window is rejected, the next window permits requests, and rejected attempts do not corrupt the counter.
 - Add a complementary API/Edge Function or WAF rate limit; database limiting is not a substitute for network-level abuse controls.
 - Add tests for every allowed and forbidden status transition through the RPC; verify no event is written for rejected transitions.
