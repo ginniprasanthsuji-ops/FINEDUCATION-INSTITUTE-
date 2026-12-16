@@ -128,6 +128,59 @@ end;
 $$;
 revoke all on function private.log_customer_request_event() from public, anon, authenticated;
 
+-- Status changes must pass the server-side transition matrix. The trigger above
+-- records the old/new status in the private event table in the same transaction.
+create or replace function public.admin_transition_customer_request(
+  p_request_id uuid,
+  p_new_status text
+)
+returns text
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private
+as $
+declare
+  v_old_status text;
+begin
+  if auth.uid() is null or not private.is_active_admin() then
+    raise exception using errcode = '42501', message = 'forbidden';
+  end if;
+
+  if p_new_status not in (
+    'submitted', 'in_review', 'waiting_for_customer', 'resolved', 'closed'
+  ) then
+    raise exception using errcode = '22023', message = 'invalid_status';
+  end if;
+
+  select status
+    into v_old_status
+    from public.customer_requests
+   where id = p_request_id
+   for update;
+
+  if not found then
+    raise exception using errcode = 'P0002', message = 'not_found';
+  end if;
+
+  if not (
+    (v_old_status = 'submitted' and p_new_status in ('in_review', 'closed'))
+    or (v_old_status = 'in_review' and p_new_status in ('waiting_for_customer', 'resolved', 'closed'))
+    or (v_old_status = 'waiting_for_customer' and p_new_status in ('in_review', 'closed'))
+    or (v_old_status = 'resolved' and p_new_status = 'closed')
+  ) then
+    raise exception using errcode = '23514', message = 'invalid_status_transition';
+  end if;
+
+  update public.customer_requests
+     set status = p_new_status
+   where id = p_request_id;
+
+  return p_new_status;
+end;
+$;
+revoke all on function public.admin_transition_customer_request(uuid, text) from public, anon;
+grant execute on function public.admin_transition_customer_request(uuid, text) to authenticated;
+
 drop trigger if exists customer_requests_touch_updated_at on public.customer_requests;
 create trigger customer_requests_touch_updated_at
 before update on public.customer_requests
@@ -148,8 +201,8 @@ revoke all on public.customer_requests from public, anon, authenticated;
 grant select on public.customer_requests to authenticated;
 grant insert (customer_user_id, category, subject, details, form_data)
   on public.customer_requests to authenticated;
-grant update (status, assigned_admin_id)
-  on public.customer_requests to authenticated;
+-- No direct UPDATE grant: status changes use the audited transition RPC.
+-- Assignment updates remain disabled until a separate audited assignment RPC exists.
 
 drop policy if exists customer_requests_read_own_or_admin on public.customer_requests;
 create policy customer_requests_read_own_or_admin
@@ -209,9 +262,10 @@ commit;
 --
 -- Important review notes:
 -- * Confirm no existing objects/policies/triggers conflict before applying.
--- * The column-level UPDATE grant allows admins to change status/assignee only.
---   Validate admin workflow and prevent invalid status transitions in a server-side
---   RPC before production use.
+-- * Direct UPDATE is not granted. Admin status changes must call
+--   public.admin_transition_customer_request(), which enforces the transition matrix.
+-- * Assignment changes are intentionally disabled until a separate audited
+--   assignment RPC and assignment-history event are implemented.
 -- * Customers cannot read private event history or admin notes in this minimum draft.
 -- * A customer-facing status timeline should be added through a narrowly scoped,
 --   ownership-checking RPC/view after product requirements are confirmed.
