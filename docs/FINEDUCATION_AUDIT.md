@@ -428,3 +428,20 @@ Submitted dynamic fields are appended to the WhatsApp draft. The customer must s
 - Static GitHub read-back checks confirmed each request-specific form, dynamic detail inclusion, WhatsApp handoff, KYC warning, SIP Research section and service-worker registration are present.
 - No SQL migration was applied; the restored-schema SQL file remains review-only.
 - No browser execution, live WhatsApp send, customer authentication test or production deployment is claimed.
+
+
+## Backend re-check — 2026-12-16
+
+A fresh read-only check of the connected Supabase account returned one project:
+- Project: `finedu.inst@gmail.com's Project`
+- Ref: `jlxyprsbyoxxrzeemlag`
+- Region: `ap-south-1`
+- Status: `ACTIVE_HEALTHY`
+
+Current live state:
+- `public` schema: 0 tables returned.
+- Migration ledger: 19 entries; latest is `20261214092354 remove_7_phase_fineducation_features_restore_legacy_app`.
+- Active Edge Functions: `backfill-amfi-nav`, `save-profile-identity`, `sync-amfi-nav`, `delete-account`.
+- The repository's `20261215000000_restore_fineducation_schema.sql` is a review-only recovery script; it is not in the live migration ledger and has not been applied.
+
+**Backend implementation gate remains open:** the project is visible and healthy, but the empty application schema conflicts with the existing migration history and deployed functions. The user's intended production backend still needs explicit confirmation before any schema restoration or CRM migration. No database DDL, Auth, Storage, Edge Function or production configuration was changed during this re-check.
