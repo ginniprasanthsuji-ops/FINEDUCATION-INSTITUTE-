@@ -82,6 +82,7 @@ create index if not exists customer_request_admin_notes_request_created_idx
 create table if not exists private.customer_request_idempotency (
   customer_user_id uuid not null references auth.users(id) on delete cascade,
   idempotency_key uuid not null,
+  payload_fingerprint text not null,
   request_id uuid references public.customer_requests(id) on delete cascade,
   created_at timestamptz not null default now(),
   primary key (customer_user_id, idempotency_key)
@@ -274,6 +275,8 @@ as $create_request$
 declare
   v_user_id uuid := auth.uid();
   v_existing_request_id uuid;
+  v_existing_fingerprint text;
+  v_fingerprint text;
   v_request_id uuid;
   v_request_number text;
   v_status text;
@@ -307,18 +310,29 @@ begin
     raise exception using errcode = '22023', message = 'invalid_form_data';
   end if;
 
+  v_fingerprint := md5(jsonb_build_object(
+    'category', p_category,
+    'subject', trim(p_subject),
+    'details', trim(p_details),
+    'form_data', p_form_data
+  )::text);
+
   insert into private.customer_request_idempotency
-    (customer_user_id, idempotency_key, request_id)
-  values (v_user_id, p_idempotency_key, null)
+    (customer_user_id, idempotency_key, payload_fingerprint, request_id)
+  values (v_user_id, p_idempotency_key, v_fingerprint, null)
   on conflict (customer_user_id, idempotency_key) do nothing;
   get diagnostics v_inserted = row_count;
 
   if v_inserted = 0 then
-    select i.request_id into v_existing_request_id
+    select i.request_id, i.payload_fingerprint
+    into v_existing_request_id, v_existing_fingerprint
     from private.customer_request_idempotency i
     where i.customer_user_id = v_user_id
       and i.idempotency_key = p_idempotency_key;
 
+    if v_existing_fingerprint is distinct from v_fingerprint then
+      raise exception using errcode = '22023', message = 'idempotency_key_payload_mismatch';
+    end if;
     if v_existing_request_id is null then
       raise exception using errcode = '40001', message = 'request_in_progress_retry';
     end if;
