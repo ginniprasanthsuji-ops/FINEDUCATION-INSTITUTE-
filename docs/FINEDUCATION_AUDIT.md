@@ -470,3 +470,11 @@ This confirms GitHub Pages accepted and deployed the repository revision. It doe
 - The WhatsApp enquiry draft uses the normalized 10-digit number.
 - Browser-native pattern validation and submit-handler validation both enforce the rule.
 - No database, Auth, Storage, Edge Function or SQL changes were made.
+
+
+## 2026-12-16 — Customer mobile input pattern alignment
+- Corrected the Customer Help Desk mobile input's native HTML pattern so it accepts the same optional spaces, hyphens and parentheses that the submit handler already normalizes.
+- Increased the input length limit to accommodate formatted Indian numbers with an optional +91 prefix.
+- The normalized value is still validated as a 10-digit Indian mobile number beginning 6–9 before the WhatsApp enquiry is prepared.
+- This is client-side validation only; it does not add request persistence, authentication, CRM, or backend verification.
+- No Supabase, SQL, Auth, Storage, Edge Function, or production configuration was changed.
