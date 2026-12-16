@@ -500,6 +500,28 @@ footer{padding:18px 0 18px}
 .payment-help{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding-top:17px;border-top:1px solid #edf1f6;font-size:13px;color:#66758a}
 .payment-help a{font-weight:800;color:#167c68;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:650px){.payment-banner{padding:25px 22px}.payment-rupee{width:58px;height:58px;flex-basis:58px;border-radius:17px;font-size:30px}.payment-steps{grid-template-columns:1fr;gap:9px}.payment-step{display:grid;grid-template-columns:32px 1fr;column-gap:11px;align-items:center;padding:12px}.payment-step-icon{grid-row:span 2}.payment-step b{margin:0 0 3px}.payment-action-row{align-items:stretch;flex-direction:column}.payment-cta{width:100%;white-space:normal}.payment-help{align-items:flex-start;flex-direction:column}}
+
+/* Customer Help Desk — enquiry-only until secure customer authentication/backend is restored */
+.customer-desk{background:linear-gradient(180deg,#f4f8fd 0%,#fff 100%)}
+.customer-desk-shell{max-width:1000px;margin:20px auto 0}
+.customer-desk-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.customer-desk-action{display:flex;gap:12px;align-items:flex-start;padding:17px;border:1px solid #dce6f1;border-radius:15px;background:#fff;box-shadow:0 5px 18px #1025440a}
+.customer-desk-action .desk-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;background:#eaf2fc;font-size:21px}
+.customer-desk-action strong{display:block;color:#102544;font-size:14px}
+.customer-desk-action span{display:block;color:#68768a;font-size:12px;line-height:1.45;margin-top:3px}
+.customer-desk-form{padding:clamp(18px,4vw,28px);border:1px solid #dce6f1;border-radius:18px;background:#fff;box-shadow:0 10px 28px #1025440c}
+.customer-desk-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.customer-desk-form label{display:block;margin-bottom:5px;color:#17375f;font-size:13px;font-weight:750}
+.customer-desk-form input,.customer-desk-form select,.customer-desk-form textarea{width:100%;min-height:46px;padding:11px 12px;border:1px solid #cbd7e5;border-radius:10px;background:#fff;color:#273449;font:inherit}
+.customer-desk-form textarea{min-height:100px;resize:vertical}
+.customer-desk-form .desk-full{grid-column:1/-1}
+.customer-desk-submit{min-height:48px;padding:12px 18px;border:0;border-radius:11px;background:#0d7959;color:#fff;font-weight:800;cursor:pointer}
+.customer-desk-submit:hover{background:#075c43}
+.customer-desk-status{min-height:22px;margin:10px 0 0;color:#176345;font-size:13px}
+.customer-desk-note{margin-top:15px;padding:13px 15px;border-left:4px solid #d8a943;border-radius:9px;background:#fff8e8;color:#655127;font-size:12px;line-height:1.6}
+.customer-kyc-note{margin-top:14px;padding:15px;border:1px dashed #9bb2ca;border-radius:12px;background:#f8fbff;color:#43566d;font-size:13px}
+@media(max-width:650px){.customer-desk-actions{grid-template-columns:1fr;gap:9px}.customer-desk-action{padding:13px}.customer-desk-fields{grid-template-columns:1fr}.customer-desk-form .desk-full{grid-column:auto}}
+
 </style>
 
 
@@ -549,6 +571,59 @@ footer{padding:18px 0 18px}
         <li><span class="check">✓</span><span>Convenient WhatsApp enquiries</span></li>
       </ul>
     </aside>
+  </div>
+</section>
+
+
+<section class="customer-desk" id="customer-desk">
+  <div class="container customer-desk-shell">
+    <div class="kicker">Customer Support</div>
+    <h2>Customer Help Desk</h2>
+    <p class="intro">ఫిర్యాదు, సేవల అభ్యర్థన, ఆర్డర్ విచారణ, ITR మరియు SIP సేవల కోసం మీ వివరాలు పంపండి. మీ అభ్యర్థన WhatsApp ద్వారా సిద్ధం అవుతుంది.</p>
+    <div class="customer-desk-actions" aria-label="Customer support categories">
+      <div class="customer-desk-action"><span class="desk-icon" aria-hidden="true">📝</span><div><strong>Complaints</strong><span>సేవకు సంబంధించిన ఫిర్యాదు లేదా సమస్యను తెలియజేయండి.</span></div></div>
+      <div class="customer-desk-action"><span class="desk-icon" aria-hidden="true">🤝</span><div><strong>Service Requests</strong><span>కొత్త సేవ లేదా ఇప్పటికే ఉన్న సేవలో మార్పు కోరండి.</span></div></div>
+      <div class="customer-desk-action"><span class="desk-icon" aria-hidden="true">📦</span><div><strong>Orders & Status Enquiry</strong><span>మీరు చేసిన సేవా అభ్యర్థన గురించి విచారించండి.</span></div></div>
+    </div>
+    <form class="customer-desk-form" id="customerDeskForm">
+      <div class="customer-desk-fields">
+        <div>
+          <label for="deskName">మీ పేరు *</label>
+          <input id="deskName" name="name" autocomplete="name" maxlength="80" required placeholder="పూర్తి పేరు">
+        </div>
+        <div>
+          <label for="deskPhone">మొబైల్ నంబర్ *</label>
+          <input id="deskPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" required placeholder="మొబైల్ నంబర్">
+        </div>
+        <div class="desk-full">
+          <label for="deskType">మీ అభ్యర్థన రకం *</label>
+          <select id="deskType" name="requestType" required>
+            <option value="">ఎంచుకోండి</option>
+            <option>Complaint / ఫిర్యాదు</option>
+            <option>New Service Request / కొత్త సేవ</option>
+            <option>Order Status Enquiry / ఆర్డర్ విచారణ</option>
+            <option>Income Tax Filing / ITR Support</option>
+            <option>SIP New Registration / కొత్త SIP</option>
+            <option>SIP Start / SIP ప్రారంభం</option>
+            <option>SIP Pause / SIP తాత్కాలిక నిలిపివేత</option>
+            <option>SIP Date Change / SIP తేదీ మార్పు</option>
+            <option>SIP Top-up / SIP మొత్తం పెంపు</option>
+            <option>SIP Doubts & Enquiry / SIP సందేహాలు</option>
+          </select>
+        </div>
+        <div class="desk-full">
+          <label for="deskMessage">మీ అవసరం / సమస్య వివరాలు *</label>
+          <textarea id="deskMessage" name="message" maxlength="1200" required placeholder="మీ అభ్యర్థనను సంక్షిప్తంగా వివరించండి. PAN, Aadhaar, బ్యాంక్ వివరాలు, OTP లేదా పాస్‌వర్డ్‌లను ఇక్కడ నమోదు చేయవద్దు."></textarea>
+        </div>
+      </div>
+      <button class="customer-desk-submit" type="submit">WhatsApp ద్వారా అభ్యర్థన పంపండి →</button>
+      <p class="customer-desk-status" id="customerDeskStatus" role="status" aria-live="polite"></p>
+      <p class="customer-desk-note">గమనిక: ఈ దశలో ఫారం మీ WhatsAppలో సందేశాన్ని సిద్ధం చేస్తుంది; వెబ్‌సైట్‌లో డేటాబేస్ రికార్డు లేదా నిజమైన ఆర్డర్ ట్రాకింగ్ ఇంకా లేదు. సేవ ప్రారంభం, SIP మార్పులు లేదా ITR ఫైలింగ్ పూర్తయినట్లు ఈ ఫారం నిర్ధారించదు.</p>
+    </form>
+    <div class="customer-kyc-note">
+      <strong>🔒 Secure KYC Document Upload</strong><br>
+      OTP Login, private document storage మరియు Row Level Security అమలైన తర్వాత మాత్రమే KYC upload ప్రారంభిస్తాం. ఆటోమేటిక్ 1 MB compression కూడా ఆ సురక్షిత upload flowలో అమలు చేయబడుతుంది. అప్పటివరకు PAN, Aadhaar, bank statement లేదా ఇతర KYC పత్రాలను WhatsAppలో పంపవద్దు.
+    </div>
   </div>
 </section>
 
@@ -1549,6 +1624,40 @@ loadMarketUpdates();
 })();
 </script>
 <!-- END SIP RESEARCH -->
+
+<script>
+(function () {
+  "use strict";
+  const form = document.getElementById("customerDeskForm");
+  if (!form || form.dataset.initialized) return;
+  form.dataset.initialized = "true";
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    const name = document.getElementById("deskName").value.trim();
+    const phone = document.getElementById("deskPhone").value.trim();
+    const type = document.getElementById("deskType").value;
+    const message = document.getElementById("deskMessage").value.trim();
+    const status = document.getElementById("customerDeskStatus");
+    if (!name || !type || !message || !/^[0-9+()\s-]{8,15}$/.test(phone)) {
+      status.textContent = "దయచేసి పేరు, సరైన మొబైల్ నంబర్, అభ్యర్థన రకం మరియు వివరాలు నమోదు చేయండి.";
+      return;
+    }
+    const text = [
+      "FINEDUCATION INSTITUTE — Customer Help Desk",
+      "Name: " + name,
+      "Mobile: " + phone,
+      "Request: " + type,
+      "Details: " + message,
+      "",
+      "Customer has requested a follow-up. This message is an enquiry, not confirmation of service completion."
+    ].join("\n");
+    const url = "https://wa.me/917794097864?text=" + encodeURIComponent(text);
+    status.textContent = "WhatsAppలో మీ సందేశాన్ని పరిశీలించి Send నొక్కండి.";
+    window.open(url, "_blank", "noopener,noreferrer");
+  });
+})();
+</script>
+
 <script>
 if ("serviceWorker" in navigator && window.isSecureContext) {
   window.addEventListener("load", () => {
