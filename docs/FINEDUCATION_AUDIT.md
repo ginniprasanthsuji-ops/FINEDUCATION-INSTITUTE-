@@ -478,3 +478,17 @@ This confirms GitHub Pages accepted and deployed the repository revision. It doe
 - The normalized value is still validated as a 10-digit Indian mobile number beginning 6–9 before the WhatsApp enquiry is prepared.
 - This is client-side validation only; it does not add request persistence, authentication, CRM, or backend verification.
 - No Supabase, SQL, Auth, Storage, Edge Function, or production configuration was changed.
+
+
+## 2026-12-16 — Customer Help Desk ↔ CRM backend contract alignment
+
+- Read the current Main-branch `index.html` Help Desk fields and compared them with the review-only Edge Function and SQL category/form-field allow-lists.
+- Added the exact ten UI-label-to-API-category mappings and the six dynamic field-name groups to `docs/CUSTOMER_ADMIN_CRM_API_CONTRACT.md`.
+- Confirmed all dynamic field names used by the six current SIP/ITR forms appear in both the Edge Function draft and SQL allow-list. This is a static source comparison, not an end-to-end request test.
+- Fixed the SQL draft's JSON scalar extraction to use `item.value #>> '{}'`, rather than trimming quote characters from the serialized JSON text.
+- Added a separate database trigger in the review-only SQL draft for mandatory SIP/ITR fields, SIP amount bounds, month formats, and SIP day bounds. This is important because authenticated users can call the public create RPC directly and must not bypass validation performed by an Edge Function.
+- Updated the RLS test plan to include direct-RPC validation-bypass tests.
+- No customer browser adapter was added. The Help Desk still sends a WhatsApp draft; it does not call the Edge Function or save requests to Supabase.
+- No SQL was executed, no Supabase function was deployed, and no Auth, Storage, secrets, or production settings were changed.
+- PostgreSQL syntax/runtime tests and all RLS/concurrency tests remain NOT executed. The SQL and TypeScript files remain review-only drafts.
+- Production project identity and separate database + Storage backup confirmations remain outstanding gates.
