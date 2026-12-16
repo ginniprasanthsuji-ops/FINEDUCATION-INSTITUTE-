@@ -201,7 +201,7 @@ revoke all on public.customer_requests from public, anon, authenticated;
 grant select on public.customer_requests to authenticated;
 grant insert (customer_user_id, category, subject, details, form_data)
   on public.customer_requests to authenticated;
--- No direct UPDATE grant: status changes use the audited transition RPC.
+-- No direct UPDATE grant or UPDATE policy: status changes use the audited transition RPC.
 -- Assignment updates remain disabled until a separate audited assignment RPC exists.
 
 drop policy if exists customer_requests_read_own_or_admin on public.customer_requests;
@@ -218,11 +218,9 @@ with check (
   and assigned_admin_id is null
 );
 
+-- Deliberately no UPDATE policy at all. Direct table updates are denied to
+-- customers and admins; admins must use the audited status-transition RPC.
 drop policy if exists customer_requests_admin_update on public.customer_requests;
-create policy customer_requests_admin_update
-on public.customer_requests for update to authenticated
-using (private.is_active_admin())
-with check (private.is_active_admin());
 
 -- Admin membership is provisioned out-of-band by a trusted operator/service role only.
 revoke all on private.admin_users from public, anon, authenticated;
@@ -308,8 +306,9 @@ begin
 --
 -- Important review notes:
 -- * Confirm no existing objects/policies/triggers conflict before applying.
--- * Direct UPDATE is not granted. Admin status changes must call
---   public.admin_transition_customer_request(), which enforces the transition matrix.
+-- * Direct UPDATE is neither granted nor permitted by an UPDATE policy. Admin
+--   status changes must call public.admin_transition_customer_request(), which
+--   enforces the transition matrix.
 -- * Assignment changes are intentionally disabled until a separate audited
 --   assignment RPC and assignment-history event are implemented.
 -- * Customers cannot query private event rows directly. The customer-safe status
