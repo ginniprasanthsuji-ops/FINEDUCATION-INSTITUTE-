@@ -52,3 +52,10 @@ Also run anonymous/no-session checks.
 
 ## Not covered / not yet implemented
 This plan does not claim that customer request persistence, Admin CRM, notifications, customer status timeline, KYC upload, or live Supabase integration is implemented.
+
+## Additional implementation gates
+
+- Durable idempotency table/unique key and atomic create-request operation are not yet present in the SQL draft; repeated-submit tests remain blocked until implemented.
+- Persistent rate limiting is not yet implemented; do not treat in-memory Edge Function counters as sufficient.
+- Private schema must be absent from the Supabase Data API exposed-schema configuration; verify in Dashboard before test sign-off.
+- Test with actual disposable Postgres/Supabase execution before any production migration. Static text checks do not establish SQL correctness.
