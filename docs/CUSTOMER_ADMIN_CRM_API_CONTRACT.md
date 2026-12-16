@@ -61,11 +61,10 @@ No anonymous route may list, retrieve, or mutate customer requests.
     "sipDate": "5",
     "sipDuration": "5–10 సంవత్సరాలు"
   },
-  "idempotency_key": "client-generated-random-uuid"
 }
 ```
 
-The example is sample data only. The authenticated user ID is taken from the verified token, not this body.
+The example is sample data only. Send a client-generated UUID in the `Idempotency-Key` HTTP header. The authenticated user ID is taken from the verified token, not this body.
 
 ### Server validation
 - Allow-list categories: `complaint`, `service_request`, `order_enquiry`, `itr_support`, `sip_registration`, `sip_start`, `sip_pause`, `sip_date_change`, `sip_topup`, `sip_enquiry`.
