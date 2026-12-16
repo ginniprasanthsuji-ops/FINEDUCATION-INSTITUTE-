@@ -445,3 +445,14 @@ Current live state:
 - The repository's `20261215000000_restore_fineducation_schema.sql` is a review-only recovery script; it is not in the live migration ledger and has not been applied.
 
 **Backend implementation gate remains open:** the project is visible and healthy, but the empty application schema conflicts with the existing migration history and deployed functions. The user's intended production backend still needs explicit confirmation before any schema restoration or CRM migration. No database DDL, Auth, Storage, Edge Function or production configuration was changed during this re-check.
+
+
+## GitHub Pages deployment verification — 2026-12-16
+
+The GitHub Actions run for commit `216bb089b9036fce45117b05a1db2b1eaf7d8f45` completed successfully:
+- Build job: success (Jekyll build and artifact upload).
+- Report-build-status job: success.
+- Deploy job: success (`Deploy to GitHub Pages` step completed).
+- Workflow run: `49732859146`.
+
+This confirms GitHub Pages accepted and deployed the repository revision. It does not independently verify that every custom domain/edge cache is serving the newest HTML, nor does it replace mobile browser testing of the new forms. The earlier overlapping Pages run for the immediately preceding audit-only commit was cancelled; the final run for the latest Main commit succeeded.
