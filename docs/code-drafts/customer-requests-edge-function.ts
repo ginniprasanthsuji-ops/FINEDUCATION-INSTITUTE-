@@ -144,7 +144,7 @@ Deno.serve(async (req: Request) => {
   }
   if (req.method === "OPTIONS") {
     return allowedOrigin
-      ? new Response("ok", {
+      ? new Response(null, {
           status: 204,
           headers: {
             "Access-Control-Allow-Origin": allowedOrigin,
