@@ -60,7 +60,7 @@ No anonymous route may list, retrieve, or mutate customer requests.
     "sipAmount": 1000,
     "sipDate": "5",
     "sipDuration": "5–10 సంవత్సరాలు"
-  },
+  }
 }
 ```
 
