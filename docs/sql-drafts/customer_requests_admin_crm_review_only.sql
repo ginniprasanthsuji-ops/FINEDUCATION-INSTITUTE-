@@ -254,6 +254,116 @@ with check (
   and admin_user_id = auth.uid()
 );
 
+
+-- Database-level form_data validation: direct PostgREST inserts must obey the same
+-- allow-list as the Edge Function. Do not rely on frontend/API validation alone.
+create or replace function private.validate_customer_request_form_data()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, private
+as $
+declare
+  item record;
+  allowed_keys text[];
+  key_name text;
+  value_text text;
+begin
+  allowed_keys := case new.category
+    when 'sip_registration' then array['sipNewFund','sipAmount','sipDate','sipDuration']
+    when 'sip_start' then array['sipFundName','sipLastFour','sipStartMonth','sipStartAmount']
+    when 'sip_pause' then array['sipFundName','sipLastFour','sipPauseMonth','sipPauseReason']
+    when 'sip_date_change' then array['sipFundName','sipLastFour','sipCurrentDate','sipNewDate','sipEffectiveMonth']
+    when 'sip_topup' then array['sipFundName','sipLastFour','sipCurrentAmount','sipNewAmount','sipEffectiveMonth']
+    when 'itr_support' then array['itrYear','itrIncome']
+    else array[]::text[]
+  end;
+
+  for item in select key, value from jsonb_each(new.form_data)
+  loop
+    key_name := item.key;
+    if not (key_name = any(allowed_keys)) then
+      raise exception using errcode = '22023', message = 'invalid_form_field';
+    end if;
+
+    if jsonb_typeof(item.value) not in ('string','number') then
+      raise exception using errcode = '22023', message = 'invalid_form_value';
+    end if;
+
+    value_text := trim(both '"' from item.value::text);
+    if char_length(value_text) > 160 then
+      raise exception using errcode = '22023', message = 'form_value_too_long';
+    end if;
+
+    if key_name = 'sipLastFour' and value_text !~ '^[0-9]{4}
+
+-- Operator-only bootstrap example (run separately after a trusted admin account exists):
+-- INSERT INTO private.admin_users (user_id, active, created_by)
+-- VALUES ('<AUTH_USER_UUID>', true, '<TRUSTED_OPERATOR_AUTH_UUID>');
+--
+-- Important review notes:
+-- * Confirm no existing objects/policies/triggers conflict before applying.
+-- * Direct UPDATE is not granted. Admin status changes must call
+--   public.admin_transition_customer_request(), which enforces the transition matrix.
+-- * Assignment changes are intentionally disabled until a separate audited
+--   assignment RPC and assignment-history event are implemented.
+-- * Customers cannot query private event rows directly. The customer-safe status
+--   history RPC returns only event type, new status, and timestamp after ownership check.
+-- * Rate limiting, abuse controls, request-number collision handling, notification
+--   delivery, retention policy, and audit-log export are separate implementation work.
+ then
+      raise exception using errcode = '22023', message = 'invalid_folio_suffix';
+    end if;
+
+    -- Reject obvious identity/financial identifiers even if entered into an allowed text field.
+    if value_text ~* '(^|[^A-Z0-9])[A-Z]{5}[0-9]{4}[A-Z]([^A-Z0-9]|$)'
+       or value_text ~ '(^|[^0-9])[0-9]{12}([^0-9]|$)'
+       or value_text ~* '(otp|password|aadhaar|pan card|bank account|ifsc)' then
+      raise exception using errcode = '22023', message = 'sensitive_data_not_allowed';
+    end if;
+  end loop;
+
+  return new;
+end;
+$;
+revoke all on function private.validate_customer_request_form_data() from public, anon, authenticated;
+
+drop trigger if exists customer_requests_validate_form_data on public.customer_requests;
+create trigger customer_requests_validate_form_data
+before insert or update of category, form_data on public.customer_requests
+for each row execute function private.validate_customer_request_form_data();
+
+-- Customer-safe timeline: returns only public status changes for a request owned
+-- by the caller. Never exposes actor IDs, internal notes, or private event metadata.
+create or replace function public.get_my_customer_request_status_history(p_request_id uuid)
+returns table (event_type text, new_status text, created_at timestamptz)
+language plpgsql
+stable
+security definer
+set search_path = pg_catalog, public, private
+as $
+begin
+  if auth.uid() is null then
+    raise exception using errcode = '42501', message = 'unauthorized';
+  end if;
+
+  if not exists (
+    select 1 from public.customer_requests cr
+    where cr.id = p_request_id and cr.customer_user_id = auth.uid()
+  ) then
+    raise exception using errcode = 'P0002', message = 'not_found';
+  end if;
+
+  return query
+    select e.event_type, e.new_status, e.created_at
+    from private.customer_request_events e
+    where e.request_id = p_request_id
+    order by e.created_at asc;
+end;
+$;
+revoke all on function public.get_my_customer_request_status_history(uuid) from public, anon;
+grant execute on function public.get_my_customer_request_status_history(uuid) to authenticated;
+
+
 commit;
 
 -- Operator-only bootstrap example (run separately after a trusted admin account exists):
