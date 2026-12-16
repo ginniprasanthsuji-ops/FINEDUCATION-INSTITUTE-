@@ -65,7 +65,7 @@ The existing `index.html` form is still WhatsApp-only. Its visible option labels
 
 For a persisted request, map the display label to the canonical category, the user-entered message to `details`, and a short fixed label to `subject`. Do not put the form's mobile number or full name into free-text details. Customer identity must come from verified Supabase Auth; use the verified Auth phone/profile only after the app has a real OTP session. The current static form has no Auth session and must remain WhatsApp handoff until OTP is implemented.
 
-The current SQL draft now requires the mandatory SIP/ITR keys and validates basic amount/month/date formats. Optional blank fields should be omitted from `form_data` rather than sent as empty strings.
+The review-only Edge Function source draft validates mandatory SIP/ITR keys and basic amount/month/date formats, and omits optional blank fields. The companion SQL trigger enforces category-specific allowed keys and sensitive-value heuristics, but it does not independently enforce all required keys or numeric/date bounds; those database-level checks remain a hardening task before migration.
 ## 3. Required shared implementation controls
 
 1. Parse and validate the Authorization header; reject missing or malformed Bearer tokens.
