@@ -6,7 +6,7 @@
  * "customer-requests" Edge Function. Do not activate until the intended
  * project and backup gates are confirmed and the SQL/Edge Function tests pass.
  */
-import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type CustomerRequestCategory =
   | "complaint"
