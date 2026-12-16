@@ -1,0 +1,46 @@
+# Customer Requests + Admin CRM — RLS test plan
+
+**Status:** Review/test plan only. No live database changes have been made.
+**Companion SQL:** `docs/sql-drafts/customer_requests_admin_crm_review_only.sql`
+
+## Test identities
+Create three isolated test users in a non-production Supabase project:
+- Customer A
+- Customer B
+- Admin A (provisioned in `private.admin_users` by a trusted operator, not through the client)
+
+Also run anonymous/no-session checks.
+
+## Required positive tests
+1. Customer A can insert a request with `customer_user_id = auth.uid()` and an allowed category.
+2. Customer A can read their own request and its public request number/status.
+3. Admin A can list requests from both customers.
+4. Admin A can update only the allowed status/assignment columns.
+5. Admin A can read the private event log and admin notes, and add an admin note with their own user ID.
+6. A request insert creates a `submitted` event; a status change creates a `status_changed` event.
+
+## Required negative tests
+1. Anonymous users cannot select, insert, update, or delete requests.
+2. Customer A cannot read Customer B's request.
+3. Customer A cannot insert a request on behalf of Customer B.
+4. Customer A cannot set initial status to `resolved` or assign an admin.
+5. Customer A cannot update or delete any request, including their own.
+6. Customer A cannot read event logs, admin notes, or the admin membership table.
+7. Customer A cannot create, activate, or modify an admin membership.
+8. Admin A cannot change request owner, category, subject, details, or form data using the authenticated client.
+9. An inactive admin cannot access admin-only rows.
+10. A user with no active admin membership cannot invoke admin-only operations.
+11. Invalid categories, empty/oversized subject/details, non-object form_data, and form_data over the size limit are rejected.
+12. Direct table access cannot bypass column grants or RLS.
+
+## Security review before production
+- Inspect effective grants, RLS policies, function owners, SECURITY DEFINER search paths, and trigger behavior using the actual project roles.
+- Verify `private` schema exposure is disabled in Supabase API settings; no private tables are exposed through PostgREST.
+- Verify admin provisioning is performed only by a trusted operator/service role and never by a customer-editable profile field.
+- Add rate limits and idempotency at the API/Edge Function boundary.
+- Add tests for every allowed status transition; do not expose unrestricted status updates to a browser client in the final design.
+- Confirm backups, retention, deletion rules, and audit access.
+- KYC uploads are out of scope until private Storage policies, file validation, malware controls, <=1 MB verified compression, signed access, and retention are independently reviewed.
+
+## Not covered / not yet implemented
+This plan does not claim that customer request persistence, Admin CRM, notifications, customer status timeline, KYC upload, or live Supabase integration is implemented.
