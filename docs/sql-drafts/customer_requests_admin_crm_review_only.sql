@@ -138,7 +138,7 @@ returns text
 language plpgsql
 security definer
 set search_path = pg_catalog, public, private
-as $
+as $function$
 declare
   v_old_status text;
 begin
@@ -177,7 +177,7 @@ begin
 
   return p_new_status;
 end;
-$;
+$function$;
 revoke all on function public.admin_transition_customer_request(uuid, text) from public, anon;
 grant execute on function public.admin_transition_customer_request(uuid, text) to authenticated;
 
