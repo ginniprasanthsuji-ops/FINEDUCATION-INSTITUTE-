@@ -1638,20 +1638,34 @@ loadMarketUpdates();
   form.dataset.initialized = "true";
   const typeField = document.getElementById("deskType");
   const dynamic = document.getElementById("deskDynamicFields");
+  const commonSIPIntro = '<p class="desk-hint">పూర్తి Folio, PAN, Aadhaar, బ్యాంక్ ఖాతా లేదా OTP వివరాలు ఇవ్వవద్దు. అవసరమైతే సురక్షిత విధానంలో తర్వాత అడుగుతాం.</p>';
+  const fundField = '<div><label for="sipFundName">ఫండ్ / AMC పేరు</label><input id="sipFundName" name="sipFundName" maxlength="120" placeholder="ఫండ్ పేరు"></div>';
+  const refField = '<div><label for="sipLastFour">Folio చివరి 4 అంకెలు (ఐచ్ఛికం)</label><input id="sipLastFour" name="sipLastFour" inputmode="numeric" maxlength="4" pattern="[0-9]{0,4}" placeholder="చివరి 4 అంకెలు మాత్రమే"></div>';
+  const effectiveMonthField = '<div><label for="sipEffectiveMonth">మార్పు అమలుకావాల్సిన నెల</label><input id="sipEffectiveMonth" name="sipEffectiveMonth" type="month"></div>';
   const fieldSets = {
-    sipNew: `<div class="customer-desk-dynamic"><h3>కొత్త SIP వివరాలు</h3><p class="desk-hint">దయచేసి ప్రాథమిక వివరాలు మాత్రమే ఇవ్వండి. PAN, Aadhaar, బ్యాంక్ ఖాతా లేదా OTP వివరాలు అవసరం లేదు.</p><div class="customer-desk-fields">
-      <div><label for="sipFund">ఫండ్ / AMC పేరు లేదా మీకు తెలిసిన స్కీమ్</label><input id="sipFund" name="sipFund" maxlength="120" placeholder="తెలిస్తే నమోదు చేయండి"></div>
+    sipNew: `<div class="customer-desk-dynamic"><h3>కొత్త SIP వివరాలు</h3><p class="desk-hint">ప్రాథమిక వివరాలు మాత్రమే ఇవ్వండి. PAN, Aadhaar, బ్యాంక్ ఖాతా లేదా OTP వివరాలు అవసరం లేదు.</p><div class="customer-desk-fields">
+      <div><label for="sipNewFund">ఫండ్ / AMC పేరు లేదా మీకు తెలిసిన స్కీమ్</label><input id="sipNewFund" name="sipNewFund" maxlength="120" placeholder="తెలిస్తే నమోదు చేయండి"></div>
       <div><label for="sipAmount">నెలవారీ SIP మొత్తం (₹) *</label><input id="sipAmount" name="sipAmount" type="number" min="100" max="10000000" step="100" required placeholder="ఉదా: 1000"></div>
       <div><label for="sipDate">మీకు అనుకూలమైన SIP తేదీ</label><select id="sipDate" name="sipDate"><option value="">ఎంచుకోండి</option>${Array.from({length:28},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join("")}</select></div>
       <div><label for="sipDuration">పెట్టుబడి కాలవ్యవధి</label><select id="sipDuration" name="sipDuration"><option value="">ఎంచుకోండి</option><option>1–3 సంవత్సరాలు</option><option>3–5 సంవత్సరాలు</option><option>5–10 సంవత్సరాలు</option><option>10+ సంవత్సరాలు</option><option>ఇంకా నిర్ణయించలేదు</option></select></div>
     </div></div>`,
-    sipManage: `<div class="customer-desk-dynamic"><h3>SIP మార్పు / నిర్వహణ వివరాలు</h3><p class="desk-hint">గుర్తింపు కోసం పూర్తి Folio లేదా బ్యాంక్ వివరాలు ఇవ్వవద్దు. అవసరమైతే సురక్షిత విధానంలో తర్వాత అడుగుతాం.</p><div class="customer-desk-fields">
-      <div><label for="sipExistingFund">ఫండ్ / AMC పేరు</label><input id="sipExistingFund" name="sipExistingFund" maxlength="120" placeholder="ఫండ్ పేరు"></div>
-      <div><label for="sipReference">మీ అభ్యర్థన / Folio చివరి 4 అంకెలు (ఐచ్ఛికం)</label><input id="sipReference" name="sipReference" inputmode="numeric" maxlength="4" pattern="[0-9]{0,4}" placeholder="చివరి 4 అంకెలు మాత్రమే"></div>
-      <div><label for="sipCurrentAmount">ప్రస్తుత SIP మొత్తం (₹)</label><input id="sipCurrentAmount" name="sipCurrentAmount" type="number" min="0" max="10000000" step="100" placeholder="ప్రస్తుత మొత్తం"></div>
-      <div><label for="sipChangeAmount">కొత్త SIP మొత్తం (₹) — Top-up / మార్పు కోసం</label><input id="sipChangeAmount" name="sipChangeAmount" type="number" min="0" max="10000000" step="100" placeholder="కొత్త మొత్తం"></div>
-      <div><label for="sipNewDate">కొత్త SIP తేదీ — Date Change కోసం</label><select id="sipNewDate" name="sipNewDate"><option value="">ఎంచుకోండి</option>${Array.from({length:28},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join("")}</select></div>
-      <div><label for="sipEffectiveMonth">మార్పు అమలుకావాల్సిన నెల</label><input id="sipEffectiveMonth" name="sipEffectiveMonth" type="month"></div>
+    sipStart: `<div class="customer-desk-dynamic"><h3>SIP ప్రారంభం వివరాలు</h3>${commonSIPIntro}<div class="customer-desk-fields">${fundField}${refField}
+      <div><label for="sipStartMonth">ఎప్పుడు ప్రారంభించాలి?</label><input id="sipStartMonth" name="sipStartMonth" type="month"></div>
+      <div><label for="sipStartAmount">ప్రస్తుత SIP మొత్తం (₹)</label><input id="sipStartAmount" name="sipStartAmount" type="number" min="0" max="10000000" step="100"></div>
+    </div></div>`,
+    sipPause: `<div class="customer-desk-dynamic"><h3>SIP Pause వివరాలు</h3>${commonSIPIntro}<div class="customer-desk-fields">${fundField}${refField}
+      <div><label for="sipPauseMonth">ఏ నెల నుంచి Pause చేయాలి?</label><input id="sipPauseMonth" name="sipPauseMonth" type="month"></div>
+      <div><label for="sipPauseReason">Pause చేయడానికి కారణం</label><select id="sipPauseReason" name="sipPauseReason"><option value="">ఎంచుకోండి</option><option>తాత్కాలిక ఆర్థిక అవసరం</option><option>బ్యాంక్ / Mandate సమస్య</option><option>పెట్టుబడి ప్రణాళిక మార్పు</option><option>ఇతర కారణం</option></select></div>
+    </div></div>`,
+    sipDate: `<div class="customer-desk-dynamic"><h3>SIP తేదీ మార్పు వివరాలు</h3>${commonSIPIntro}<div class="customer-desk-fields">${fundField}${refField}
+      <div><label for="sipCurrentDate">ప్రస్తుత SIP తేదీ</label><select id="sipCurrentDate" name="sipCurrentDate"><option value="">ఎంచుకోండి</option>${Array.from({length:28},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join("")}</select></div>
+      <div><label for="sipNewDate">కావాల్సిన కొత్త SIP తేదీ</label><select id="sipNewDate" name="sipNewDate"><option value="">ఎంచుకోండి</option>${Array.from({length:28},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join("")}</select></div>
+      ${effectiveMonthField}
+    </div></div>`,
+    sipTopup: `<div class="customer-desk-dynamic"><h3>SIP Top-up వివరాలు</h3>${commonSIPIntro}<div class="customer-desk-fields">${fundField}${refField}
+      <div><label for="sipCurrentAmount">ప్రస్తుత SIP మొత్తం (₹)</label><input id="sipCurrentAmount" name="sipCurrentAmount" type="number" min="0" max="10000000" step="100"></div>
+      <div><label for="sipNewAmount">కొత్త SIP మొత్తం (₹)</label><input id="sipNewAmount" name="sipNewAmount" type="number" min="100" max="10000000" step="100"></div>
+      ${effectiveMonthField}
     </div></div>`,
     itr: `<div class="customer-desk-dynamic"><h3>ITR ప్రాథమిక వివరాలు</h3><div class="customer-desk-fields">
       <div><label for="itrYear">Assessment Year</label><select id="itrYear" name="itrYear"><option value="">ఎంచుకోండి</option><option>2025–26</option><option>2026–27</option><option>2027–28</option></select></div>
@@ -1661,7 +1675,10 @@ loadMarketUpdates();
   function renderDynamicFields() {
     const value = typeField.value;
     const html = value.startsWith("SIP New Registration") ? fieldSets.sipNew
-      : (value.startsWith("SIP Start") || value.startsWith("SIP Pause") || value.startsWith("SIP Date Change") || value.startsWith("SIP Top-up")) ? fieldSets.sipManage
+      : value.startsWith("SIP Start") ? fieldSets.sipStart
+      : value.startsWith("SIP Pause") ? fieldSets.sipPause
+      : value.startsWith("SIP Date Change") ? fieldSets.sipDate
+      : value.startsWith("SIP Top-up") ? fieldSets.sipTopup
       : value.startsWith("Income Tax Filing") ? fieldSets.itr : "";
     dynamic.innerHTML = html;
   }
