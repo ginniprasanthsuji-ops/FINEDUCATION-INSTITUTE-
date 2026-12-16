@@ -268,6 +268,12 @@ declare
   key_name text;
   value_text text;
 begin
+  if (new.subject || ' ' || new.details) ~* '(^|[^A-Z0-9])[A-Z]{5}[0-9]{4}[A-Z]([^A-Z0-9]|$)'
+     or (new.subject || ' ' || new.details) ~ '(^|[^0-9])[0-9]{12}([^0-9]|$)'
+     or (new.subject || ' ' || new.details) ~* '(otp[[:space:]]*[:=-]?[[:space:]]*[0-9]{4,8}|password[[:space:]]*[:=-]|ifsc[[:space:]]*[:=-])' then
+    raise exception using errcode = '22023', message = 'sensitive_data_not_allowed';
+  end if;
+
   allowed_keys := case new.category
     when 'sip_registration' then array['sipNewFund','sipAmount','sipDate','sipDuration']
     when 'sip_start' then array['sipFundName','sipLastFour','sipStartMonth','sipStartAmount']
