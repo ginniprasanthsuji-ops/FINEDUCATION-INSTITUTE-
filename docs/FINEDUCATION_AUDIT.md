@@ -456,3 +456,10 @@ The GitHub Actions run for commit `216bb089b9036fce45117b05a1db2b1eaf7d8f45` com
 - Workflow run: `49732859146`.
 
 This confirms GitHub Pages accepted and deployed the repository revision. It does not independently verify that every custom domain/edge cache is serving the newest HTML, nor does it replace mobile browser testing of the new forms. The earlier overlapping Pages run for the immediately preceding audit-only commit was cancelled; the final run for the latest Main commit succeeded.
+
+
+## 2026-12-16 — Customer Help Desk validation refinement
+- Tightened client-side required-field validation for SIP Start, SIP Pause, SIP Date Change, SIP Top-up, and ITR enquiry details.
+- Kept fund/AMC name and Folio last-four digits optional; no full Folio, PAN, Aadhaar, bank account, OTP, or password fields were added.
+- This remains a WhatsApp enquiry handoff only. It does not execute SIP instructions, submit tax returns, persist records, or create admin CRM entries.
+- No database, authentication, storage, Edge Function, or SQL migration changes were made.
