@@ -15,9 +15,10 @@ Also run anonymous/no-session checks.
 1. Customer A can insert a request with `customer_user_id = auth.uid()` and an allowed category.
 2. Customer A can read their own request and its public request number/status.
 3. Admin A can list requests from both customers.
-4. Admin A can update only the allowed status/assignment columns.
+4. Admin A can change status only through `public.admin_transition_customer_request`; direct table UPDATE is denied. Assignment is disabled in this draft.
 5. Admin A can read the private event log and admin notes, and add an admin note with their own user ID.
-6. A request insert creates a `submitted` event; a status change creates a `status_changed` event.
+6. A request insert creates a `submitted` event; an allowed status change creates a `status_changed` event in the same transaction.
+7. Customer A can call `get_my_customer_request_status_history` for their own request and receives only event type, new status, and timestamp.
 
 ## Required negative tests
 1. Anonymous users cannot select, insert, update, or delete requests.
@@ -32,13 +33,19 @@ Also run anonymous/no-session checks.
 10. A user with no active admin membership cannot invoke admin-only operations.
 11. Invalid categories, empty/oversized subject/details, non-object form_data, and form_data over the size limit are rejected.
 12. Direct table access cannot bypass column grants or RLS.
+13. Direct PostgREST insert with an unknown `form_data` key is rejected by the database trigger.
+14. Category-specific form keys are accepted only for their matching category; e.g. ITR keys cannot be submitted for a SIP request.
+15. Nested objects/arrays, oversized values, obvious PAN-like values, 12-digit Aadhaar-like values, OTP values, and prohibited identity/bank fields are rejected.
+16. Customer A cannot call status-history RPC for Customer B's request; response is not found and reveals no ownership information.
+17. Customer-safe status history never includes actor IDs, admin notes, or private event details.
 
 ## Security review before production
 - Inspect effective grants, RLS policies, function owners, SECURITY DEFINER search paths, and trigger behavior using the actual project roles.
 - Verify `private` schema exposure is disabled in Supabase API settings; no private tables are exposed through PostgREST.
 - Verify admin provisioning is performed only by a trusted operator/service role and never by a customer-editable profile field.
 - Add rate limits and idempotency at the API/Edge Function boundary.
-- Add tests for every allowed status transition; do not expose unrestricted status updates to a browser client in the final design.
+- Add tests for every allowed and forbidden status transition through the RPC; verify no event is written for rejected transitions.
+- Validate that the database form-data allow-list stays synchronized with the frontend and Edge Function schemas.
 - Confirm backups, retention, deletion rules, and audit access.
 - KYC uploads are out of scope until private Storage policies, file validation, malware controls, <=1 MB verified compression, signed access, and retention are independently reviewed.
 
