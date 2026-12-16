@@ -77,6 +77,22 @@ create table if not exists private.customer_request_admin_notes (
 create index if not exists customer_request_admin_notes_request_created_idx
   on private.customer_request_admin_notes (request_id, created_at desc);
 
+-- Persistent idempotency and per-user request rate limit state.
+-- Access is only through the SECURITY DEFINER create RPC below.
+create table if not exists private.customer_request_idempotency (
+  customer_user_id uuid not null references auth.users(id) on delete cascade,
+  idempotency_key uuid not null,
+  request_id uuid references public.customer_requests(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (customer_user_id, idempotency_key)
+);
+
+create table if not exists private.customer_request_rate_limits (
+  customer_user_id uuid primary key references auth.users(id) on delete cascade,
+  window_started_at timestamptz not null,
+  request_count integer not null check (request_count >= 0)
+);
+
 -- Internal authorization helper: boolean only, fixed search_path.
 create or replace function private.is_active_admin()
 returns boolean
@@ -235,6 +251,128 @@ $transition$;
 revoke all on function public.admin_transition_customer_request(uuid, text) from public, anon;
 grant execute on function public.admin_transition_customer_request(uuid, text) to authenticated;
 
+-- Atomic customer request creation with durable idempotency and a database rate limit.
+-- One fixed 10-minute window per customer; maximum 5 new requests per window.
+create or replace function public.create_customer_request(
+  p_idempotency_key uuid,
+  p_category text,
+  p_subject text,
+  p_details text,
+  p_form_data jsonb default '{}'::jsonb
+)
+returns table (
+  request_id uuid,
+  request_number text,
+  request_status text,
+  request_created_at timestamptz,
+  idempotent_replay boolean
+)
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private
+as $create_request$
+declare
+  v_user_id uuid := auth.uid();
+  v_existing_request_id uuid;
+  v_request_id uuid;
+  v_request_number text;
+  v_status text;
+  v_created_at timestamptz;
+  v_inserted integer;
+  v_count integer;
+  v_window_started_at timestamptz;
+begin
+  if v_user_id is null then
+    raise exception using errcode = '42501', message = 'unauthorized';
+  end if;
+
+  if p_idempotency_key is null then
+    raise exception using errcode = '22023', message = 'idempotency_key_required';
+  end if;
+
+  -- Validate before claiming the idempotency key.
+  if p_category is null or p_category not in (
+    'complaint', 'service_request', 'order_enquiry', 'itr_support',
+    'sip_registration', 'sip_start', 'sip_pause', 'sip_date_change',
+    'sip_topup', 'sip_enquiry'
+  ) then
+    raise exception using errcode = '22023', message = 'invalid_category';
+  end if;
+  if p_subject is null or char_length(trim(p_subject)) not between 1 and 160
+     or p_details is null or char_length(trim(p_details)) not between 1 and 5000 then
+    raise exception using errcode = '22023', message = 'invalid_request_text';
+  end if;
+  if p_form_data is null or jsonb_typeof(p_form_data) <> 'object'
+     or pg_column_size(p_form_data) > 8192 then
+    raise exception using errcode = '22023', message = 'invalid_form_data';
+  end if;
+
+  insert into private.customer_request_idempotency
+    (customer_user_id, idempotency_key, request_id)
+  values (v_user_id, p_idempotency_key, null)
+  on conflict (customer_user_id, idempotency_key) do nothing;
+  get diagnostics v_inserted = row_count;
+
+  if v_inserted = 0 then
+    select i.request_id into v_existing_request_id
+    from private.customer_request_idempotency i
+    where i.customer_user_id = v_user_id
+      and i.idempotency_key = p_idempotency_key;
+
+    if v_existing_request_id is null then
+      raise exception using errcode = '40001', message = 'request_in_progress_retry';
+    end if;
+
+    return query
+    select cr.id, cr.request_number, cr.status, cr.created_at, true
+    from public.customer_requests cr
+    where cr.id = v_existing_request_id
+      and cr.customer_user_id = v_user_id;
+    return;
+  end if;
+
+  -- Serialize rate accounting for this user to avoid concurrent bypass.
+  perform pg_advisory_xact_lock(hashtextextended(v_user_id::text, 0));
+
+  insert into private.customer_request_rate_limits
+    (customer_user_id, window_started_at, request_count)
+  values (v_user_id, now(), 1)
+  on conflict (customer_user_id) do update
+  set window_started_at = case
+        when private.customer_request_rate_limits.window_started_at <= now() - interval '10 minutes'
+          then now()
+        else private.customer_request_rate_limits.window_started_at
+      end,
+      request_count = case
+        when private.customer_request_rate_limits.window_started_at <= now() - interval '10 minutes'
+          then 1
+        else private.customer_request_rate_limits.request_count + 1
+      end
+  returning request_count, window_started_at
+  into v_count, v_window_started_at;
+
+  if v_count > 5 then
+    raise exception using errcode = 'P0001', message = 'rate_limited';
+  end if;
+
+  insert into public.customer_requests
+    (customer_user_id, category, subject, details, form_data)
+  values
+    (v_user_id, p_category, trim(p_subject), trim(p_details), p_form_data)
+  returning id, customer_requests.request_number, customer_requests.status, customer_requests.created_at
+  into v_request_id, v_request_number, v_status, v_created_at;
+
+  update private.customer_request_idempotency
+  set request_id = v_request_id
+  where customer_user_id = v_user_id
+    and idempotency_key = p_idempotency_key;
+
+  return query select v_request_id, v_request_number, v_status, v_created_at, false;
+end;
+$create_request$;
+revoke all on function public.create_customer_request(uuid, text, text, text, jsonb) from public, anon;
+grant execute on function public.create_customer_request(uuid, text, text, text, jsonb) to authenticated;
+
 -- Customer-safe status history: own request only; no actor IDs or private notes.
 create or replace function public.get_my_customer_request_status_history(p_request_id uuid)
 returns table (event_type text, new_status text, created_at timestamptz)
@@ -287,8 +425,7 @@ alter table private.customer_request_admin_notes enable row level security;
 
 revoke all on public.customer_requests from public, anon, authenticated;
 grant select on public.customer_requests to authenticated;
-grant insert (customer_user_id, category, subject, details, form_data)
-  on public.customer_requests to authenticated;
+-- Customer inserts are only allowed through public.create_customer_request().
 
 drop policy if exists customer_requests_read_own_or_admin on public.customer_requests;
 create policy customer_requests_read_own_or_admin
@@ -296,13 +433,7 @@ on public.customer_requests for select to authenticated
 using (customer_user_id = auth.uid() or private.is_active_admin());
 
 drop policy if exists customer_requests_insert_own on public.customer_requests;
-create policy customer_requests_insert_own
-on public.customer_requests for insert to authenticated
-with check (
-  customer_user_id = auth.uid()
-  and status = 'submitted'
-  and assigned_admin_id is null
-);
+-- No direct INSERT policy: the authenticated customer uses the validated RPC.
 
 -- No direct UPDATE grant or policy. Status updates must use the audited RPC.
 drop policy if exists customer_requests_admin_update on public.customer_requests;
@@ -312,6 +443,8 @@ drop policy if exists customer_requests_admin_update on public.customer_requests
 revoke all on private.admin_users from public, anon, authenticated;
 revoke all on private.customer_request_events from public, anon, authenticated;
 revoke all on private.customer_request_admin_notes from public, anon, authenticated;
+revoke all on private.customer_request_idempotency from public, anon, authenticated;
+revoke all on private.customer_request_rate_limits from public, anon, authenticated;
 
 commit;
 
@@ -319,5 +452,6 @@ commit;
 -- INSERT INTO private.admin_users (user_id, active, created_by)
 -- VALUES ('<ADMIN_AUTH_USER_UUID>', true, '<TRUSTED_OPERATOR_AUTH_UUID>');
 --
--- Remaining separate controls: durable idempotency, rate limiting, admin note
--- RPC/Edge Function, retention, notification delivery, and abuse monitoring.
+-- Remaining separate controls: admin note RPC/Edge Function, retention,
+-- notification delivery, and abuse monitoring. The create RPC enforces a basic
+-- per-user database rate limit; edge/WAF abuse controls are still recommended.
