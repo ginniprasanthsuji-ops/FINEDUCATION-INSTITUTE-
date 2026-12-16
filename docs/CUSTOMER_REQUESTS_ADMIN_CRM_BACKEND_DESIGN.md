@@ -93,3 +93,11 @@ The existing public `featured-posters` bucket is not suitable for KYC. The priva
 ## 8. Outstanding production gate
 
 The Supabase project `jlxyprsbyoxxrzeemlag` was inspected read-only, but the user has not yet explicitly confirmed that it is the intended FINEDUCATION production backend. A completed database backup and a separate Storage object backup have also not been confirmed. Therefore no live SQL or storage/auth changes are authorized by this design.
+
+
+## 12. Review-only implementation drafts added on 2026-12-16
+
+- `docs/sql-drafts/customer_requests_admin_crm_review_only.sql`: draft schema, grants, RLS policies, admin membership helper, and request event trigger. It is deliberately outside `supabase/migrations/` and has not been executed.
+- `docs/sql-drafts/customer_requests_admin_crm_rls_test_plan.md`: positive and negative tests for customer isolation, admin-only access, column grants, and audit events.
+- These files are review artefacts only. They do not make the customer form persistent and do not create a live Admin CRM.
+- Before applying any reviewed SQL, confirm the target project and verify both a database backup and a separate Storage object backup; then reconcile the draft with the actual schema and migration ledger and test in non-production.
