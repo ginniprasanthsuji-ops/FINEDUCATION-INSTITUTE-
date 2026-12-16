@@ -1,0 +1,160 @@
+# FINEDUCATION INSTITUTE — Customer App ↔ Admin CRM API Contract
+
+**Status:** Architecture contract / implementation checklist only. Not deployed.
+**Branch:** `main`
+**Date:** 2026-12-16
+**Related review artefacts:**
+- `docs/CUSTOMER_REQUESTS_ADMIN_CRM_BACKEND_DESIGN.md`
+- `docs/sql-drafts/customer_requests_admin_crm_review_only.sql`
+- `docs/sql-drafts/customer_requests_admin_crm_rls_test_plan.md`
+
+## 1. Security boundary
+
+- Customer identity comes from Supabase Auth. Every customer endpoint requires a valid access token; the server derives the user ID from the verified token and never trusts a client-supplied owner ID.
+- Admin endpoints require both a valid authenticated user and an active row in `private.admin_users`. Hiding an Admin UI link is not authorization.
+- Supabase service-role credentials remain server-side only. Never include them in HTML, JavaScript bundles, PWA assets, logs, or browser network responses.
+- The browser must not write status, assignment, internal notes, audit events, or admin membership directly.
+- Do not collect PAN, Aadhaar, bank account details, passwords, OTP values, or full folio numbers in request fields.
+- Current static Help Desk remains WhatsApp handoff until the authenticated backend is actually implemented and tested.
+
+## 2. Authentication
+
+### Customer
+1. Customer enters mobile number.
+2. Supabase Auth sends OTP through its configured provider.
+3. Customer submits OTP to Supabase Auth; OTP is never stored by this application.
+4. Frontend keeps the returned session using the approved Supabase client session strategy.
+5. Every protected request sends the access token as a Bearer token.
+
+### Admin
+1. Admin signs in through the same trusted identity provider or an explicitly configured admin auth route.
+2. Server verifies the access token.
+3. Server checks active membership in `private.admin_users`.
+4. If membership is absent or inactive, return 403; never infer admin from a profile field or email address alone.
+
+## 3. API operations
+
+All routes below are proposed Edge Function/API contracts, not existing endpoints.
+
+| Method + route | Role | Purpose |
+|---|---|---|
+| POST `/customer-requests` | Customer | Create a request |
+| GET `/customer-requests` | Customer | List only own requests; cursor pagination |
+| GET `/customer-requests/{id}` | Customer | Read own request and customer-visible status |
+| GET `/admin/requests` | Admin | Filter/search/paginate all requests |
+| GET `/admin/requests/{id}` | Admin | Read request, event history, internal notes |
+| PATCH `/admin/requests/{id}/status` | Admin | Apply an allowed status transition |
+| POST `/admin/requests/{id}/notes` | Admin | Add an internal note |
+
+No anonymous route may list, retrieve, or mutate customer requests.
+
+## 4. Create request contract
+
+### Request body
+```json
+{
+  "category": "sip_registration",
+  "subject": "New SIP registration enquiry",
+  "details": "Please contact me about starting a monthly SIP.",
+  "form_data": {
+    "monthly_amount": 1000,
+    "preferred_date": 5,
+    "investment_horizon": "long_term"
+  },
+  "idempotency_key": "client-generated-random-uuid"
+}
+```
+
+The example is sample data only. The authenticated user ID is taken from the verified token, not this body.
+
+### Server validation
+- Allow-list categories: `complaint`, `service_request`, `order_enquiry`, `itr_support`, `sip_registration`, `sip_start`, `sip_pause`, `sip_date_change`, `sip_topup`, `sip_enquiry`.
+- Trim and length-check subject/details; reject empty or oversized values.
+- Validate each category's form fields against a category-specific schema. Reject unknown keys rather than accepting arbitrary JSON.
+- Reject identity/payment secrets and sensitive fields, including PAN, Aadhaar, bank account/IFSC, OTP, password, full folio, and uploaded document contents.
+- Enforce request-body size, rate limits, and idempotency.
+- Set owner ID, request number, initial status, timestamps, and audit event on the server/database.
+- Return only request ID, request number, category, subject, status, and timestamps needed by the customer UI.
+
+## 5. Customer read model
+
+Customer responses must be a deliberate allow-list:
+- request ID and request number
+- category, subject, submitted details
+- customer-safe form fields only
+- customer-visible status
+- created/updated timestamps
+- customer-visible status updates, if and when the dedicated read endpoint is implemented
+
+Never return:
+- internal admin notes
+- admin membership data
+- private event metadata or internal actor identifiers
+- service-role data, private Storage paths, signed URLs, or other customers' records
+
+The current SQL draft does not yet implement a customer status-history RPC/view. Do not expose the private event table directly to customers.
+
+## 6. Admin request workflow
+
+Suggested status transitions:
+- `submitted` → `in_review` or `closed`
+- `in_review` → `waiting_for_customer`, `resolved`, or `closed`
+- `waiting_for_customer` → `in_review` or `closed`
+- `resolved` → `closed` or (with an audited reopen action) `in_review`
+- `closed` → no transition by default; reopen only through a dedicated audited operation
+
+Every transition records old status, new status, actor, request ID, and timestamp. The final implementation must enforce the transition matrix server-side; a UI dropdown alone is not enforcement.
+
+Internal notes:
+- Admin-only read/write.
+- Never included in customer API responses or customer notifications.
+- Note creation records the authenticated admin ID and timestamp.
+- No hard-delete operation in the browser.
+
+## 7. Error responses
+
+Use stable machine-readable codes and safe messages:
+- `401 unauthenticated`
+- `403 forbidden`
+- `404 not_found` (also use for another customer's request to avoid confirming its existence)
+- `409 idempotency_conflict` or invalid transition
+- `422 validation_error`
+- `429 rate_limited`
+- `500 internal_error` with no SQL, secrets, stack traces, or personal data
+
+## 8. KYC upload is a separate future project
+
+Do not enable uploads as part of this API contract. Before enabling KYC:
+- Confirm private bucket and owner-bound Storage policies.
+- Validate actual file signature/MIME, file count, and upload size.
+- Compress images and verify the resulting file is <= 1 MB; reject if compression cannot meet the limit.
+- Scan for malware or document a compensating control.
+- Use short-lived signed access only after authorization.
+- Define retention, deletion, audit, and admin access rules.
+- Never send identity documents through WhatsApp or public URLs.
+
+## 9. Frontend integration sequence
+
+1. Add customer OTP sign-in and session handling.
+2. Keep current Help Desk UI, but switch submission to the authenticated API only after backend tests pass.
+3. Add request number and status display in the customer dashboard.
+4. Build a separate protected Admin CRM route with server-enforced admin authorization.
+5. Add queue filters, request detail, status transition controls, and internal notes.
+6. Add notification delivery only after consent, templates, retry rules, and secret handling are reviewed.
+7. Keep KYC upload disabled until its separate security acceptance checklist passes.
+
+## 10. Release acceptance gates
+
+- Customer A cannot list/read Customer B's requests.
+- A client cannot spoof customer owner ID, status, assignment, or admin role.
+- Admin access is denied for inactive/non-admin accounts even if they manually call endpoints.
+- Invalid category payloads, sensitive keys, oversized bodies, and repeated submissions are rejected safely.
+- Status transitions are validated and audited server-side.
+- Internal notes never appear in customer responses.
+- No service-role key or private Storage object URL is exposed to the browser.
+- All RLS tests pass in a disposable non-production Supabase project.
+- Target project identity and both database + Storage object backups are verified before any production change.
+
+## 11. Current status
+
+This contract is documentation only. No Edge Functions, API routes, Auth settings, database objects, Storage policies, customer persistence, Admin CRM, or KYC upload have been implemented by adding this file. The production project and backup gates remain unresolved.
