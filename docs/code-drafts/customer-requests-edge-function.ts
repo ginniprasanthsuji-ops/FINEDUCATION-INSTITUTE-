@@ -84,9 +84,14 @@ function validatePayload(value: unknown) {
   if (SENSITIVE_VALUE.test(subject + " " + details)) return null;
   if (!form_data || typeof form_data !== "object" || Array.isArray(form_data)) return null;
 
-  const fields = form_data as Record<string, unknown>;
-  if (Object.keys(fields).some((key) => !FORM_KEYS[category].includes(key))) return null;
-  if (Object.keys(fields).some((key) => typeof fields[key] !== "string" && typeof fields[key] !== "number")) return null;
+  const suppliedFields = form_data as Record<string, unknown>;
+  if (Object.keys(suppliedFields).some((key) => !FORM_KEYS[category].includes(key))) return null;
+  if (Object.keys(suppliedFields).some((key) => typeof suppliedFields[key] !== "string" && typeof suppliedFields[key] !== "number")) return null;
+  const fields = Object.fromEntries(
+    Object.entries(suppliedFields).filter(([, raw]) =>
+      typeof raw !== "string" || raw.trim() !== ""
+    ),
+  );
 
   for (const key of REQUIRED_KEYS[category]) {
     if (fields[key] === undefined || String(fields[key]).trim() === "") return null;
@@ -233,7 +238,7 @@ Deno.serve(async (req: Request) => {
         created_at: row.request_created_at,
       },
       idempotent_replay: row.idempotent_replay,
-    }, 201, allowedOrigin);
+    }, row.idempotent_replay ? 200 : 201, allowedOrigin);
   } catch {
     console.error("customer-requests unexpected failure");
     return json({ error: "internal_error" }, 500, allowedOrigin);
