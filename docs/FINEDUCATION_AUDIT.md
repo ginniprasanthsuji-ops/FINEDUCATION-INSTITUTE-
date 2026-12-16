@@ -463,3 +463,10 @@ This confirms GitHub Pages accepted and deployed the repository revision. It doe
 - Kept fund/AMC name and Folio last-four digits optional; no full Folio, PAN, Aadhaar, bank account, OTP, or password fields were added.
 - This remains a WhatsApp enquiry handoff only. It does not execute SIP instructions, submit tax returns, persist records, or create admin CRM entries.
 - No database, authentication, storage, Edge Function, or SQL migration changes were made.
+
+
+## 2026-12-16 — Indian mobile validation refinement
+- Customer Help Desk now accepts a valid Indian 10-digit mobile number, optionally prefixed with +91 or 91; spaces, hyphens and parentheses are normalized before validation.
+- The WhatsApp enquiry draft uses the normalized 10-digit number.
+- Browser-native pattern validation and submit-handler validation both enforce the rule.
+- No database, Auth, Storage, Edge Function or SQL changes were made.
