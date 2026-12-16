@@ -37,8 +37,9 @@ Also run anonymous/no-session checks.
 14. Direct PostgREST insert with an unknown `form_data` key is rejected by the database trigger.
 15. Category-specific form keys are accepted only for their matching category; e.g. ITR keys cannot be submitted for a SIP request.
 16. Nested objects/arrays, oversized values, obvious PAN-like values, 12-digit Aadhaar-like values, and prohibited identity/bank fields are rejected. Regex checks are only heuristic; they do not detect every possible OTP or sensitive-data format.
-16A. The Edge Function adapter rejects missing mandatory SIP/ITR fields, empty required values, SIP amounts below ₹100, malformed month values, and invalid SIP dates. These checks are not yet duplicated in the SQL trigger.
-16B. Valid category-specific mandatory fields are accepted; optional blank form fields are omitted by the Edge Function adapter.
+16A. Direct calls to `public.create_customer_request(...)` reject missing mandatory SIP/ITR fields, empty required values, SIP amounts below ₹100 or above ₹1 crore, malformed month values, and invalid SIP dates through the new database trigger.
+16B. Valid category-specific mandatory fields are accepted; optional blank form fields are omitted by the Edge Function adapter before it calls the RPC.
+16C. Verify database-level required-field checks cannot be bypassed by calling the public RPC directly, without using the Edge Function.
 17. Customer A cannot call status-history RPC for Customer B's request; response is not found and reveals no ownership information.
 18. Customer-safe status history never includes actor IDs, admin notes, or private event details.
 
@@ -54,7 +55,7 @@ Also run anonymous/no-session checks.
 - Add a complementary API/Edge Function or WAF rate limit; database limiting is not a substitute for network-level abuse controls.
 - Add tests for every allowed and forbidden status transition through the RPC; verify no event is written for rejected transitions.
 - Validate that the database form-data allow-list stays synchronized with the frontend and Edge Function schemas.
-- Add database-level required-field, amount-bound, and date/month checks before any production migration; do not rely on Edge Function validation alone.
+- Execute the new database-level required-field, amount-bound, and date/month trigger tests directly against PostgreSQL; the trigger is present in the draft but has not been runtime-tested.
 - Confirm backups, retention, deletion rules, and audit access.
 - KYC uploads are out of scope until private Storage policies, file validation, malware controls, <=1 MB verified compression, signed access, and retention are independently reviewed.
 
@@ -63,6 +64,6 @@ This plan does not claim that customer request persistence, Admin CRM, notificat
 
 ## Additional implementation gates
 
-- The review-only SQL draft now specifies a durable per-customer idempotency key table, atomic create RPC, and persistent per-customer 5-per-10-minute counter. These are NOT runtime-tested; all listed concurrency and rollover tests remain blocked until disposable-project execution.
+- The review-only SQL draft now specifies a durable per-customer idempotency key table, atomic create RPC, persistent per-customer 5-per-10-minute counter, and a database trigger for mandatory SIP/ITR fields and basic amount/date/month bounds. These are NOT runtime-tested; all listed concurrency and rollover tests remain blocked until disposable-project execution.
 - Private schema must be absent from the Supabase Data API exposed-schema configuration; verify in Dashboard before test sign-off.
 - Test with actual disposable Postgres/Supabase execution before any production migration. Static text checks do not establish SQL correctness.
