@@ -66,6 +66,23 @@ The existing `index.html` form is still WhatsApp-only. Its visible option labels
 For a persisted request, map the display label to the canonical category, the user-entered message to `details`, and a short fixed label to `subject`. Do not put the form's mobile number or full name into free-text details. Customer identity must come from verified Supabase Auth; use the verified Auth phone/profile only after the app has a real OTP session. The current static form has no Auth session and must remain WhatsApp handoff until OTP is implemented.
 
 The review-only Edge Function source draft validates mandatory SIP/ITR keys and basic amount/month/date formats, and omits optional blank fields. The companion SQL trigger enforces category-specific allowed keys and sensitive-value heuristics, but it does not independently enforce all required keys or numeric/date bounds; those database-level checks remain a hardening task before migration.
+## 2B. Review-only browser OTP + create-request adapter
+
+A browser client draft is stored at `docs/code-drafts/customer-portal-client.ts`. It is deliberately outside the deployed website and is not connected to `index.html`.
+
+It provides:
+- Indian phone normalization to E.164 and SMS OTP request via `auth.signInWithOtp({ phone })`.
+- SMS OTP verification via `auth.verifyOtp({ phone, token, type: 'sms' })`, followed by `auth.getUser()` to confirm the active identity.
+- UI-label to canonical request-category mapping for all ten Help Desk choices.
+- Category-specific allow-listing of the six current SIP/ITR dynamic form groups; optional blank fields are omitted.
+- Customer request creation via `functions.invoke('customer-requests', ...)` with an `Idempotency-Key` header.
+- No client-supplied user ID, phone number, or display name in the request payload; the Edge Function derives ownership from the verified JWT.
+- Customer sign-out via Supabase Auth.
+
+Before this draft can be integrated, configure the verified project's URL and publishable key in the browser build, confirm the SMS provider/template and Auth phone settings, deploy and test the customer Edge Function in a disposable project, and execute the SQL/RLS test matrix. Never put a service-role key in browser code.
+
+Limitations: the current database schema does not persist the typed display name; the adapter intentionally does not pretend that it does. It does not implement customer request listing/detail or Admin CRM. It has not been compiled, browser-tested, or connected to a live Supabase project.
+
 ## 3. Required shared implementation controls
 
 1. Parse and validate the Authorization header; reject missing or malformed Bearer tokens.
@@ -141,6 +158,7 @@ Run these tests only in a disposable test project or isolated test database with
 
 - Existing Edge Functions inspected read-only.
 - A review-only customer-create Edge Function source draft is stored at `docs/code-drafts/customer-requests-edge-function.ts`; it is not in the deployable `supabase/functions/` directory and has not been deployed.
+- A review-only browser OTP/create-request adapter draft is stored at `docs/code-drafts/customer-portal-client.ts`; it is not imported by `index.html` and has not been compiled or browser-tested.
 - No live Edge Function created, overwritten, or deployed for CRM.
 - No database migration or SQL executed.
 - No Auth, Storage, secrets, or production settings changed.
