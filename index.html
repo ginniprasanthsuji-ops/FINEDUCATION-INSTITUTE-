@@ -597,7 +597,7 @@ footer{padding:18px 0 18px}
         </div>
         <div>
           <label for="deskPhone">మొబైల్ నంబర్ *</label>
-          <input id="deskPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" required placeholder="మొబైల్ నంబర్">
+          <input id="deskPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" pattern="(?:\+?91[\s-]?)?[6-9][0-9]{9}" title="10 అంకెల భారతీయ మొబైల్ నంబర్ నమోదు చేయండి" required placeholder="10 అంకెల మొబైల్ నంబర్">
         </div>
         <div class="desk-full">
           <label for="deskType">మీ అభ్యర్థన రకం *</label>
@@ -1691,7 +1691,9 @@ loadMarketUpdates();
     const type = document.getElementById("deskType").value;
     const message = document.getElementById("deskMessage").value.trim();
     const status = document.getElementById("customerDeskStatus");
-    if (!name || !type || !message || !/^[0-9+()\s-]{8,15}$/.test(phone)) {
+    const normalizedPhone = phone.replace(/[\s()-]/g, "").replace(/^\+/, "");
+    const validIndianMobile = /^(?:91)?[6-9][0-9]{9}$/.test(normalizedPhone);
+    if (!name || !type || !message || !validIndianMobile) {
       status.textContent = "దయచేసి పేరు, సరైన మొబైల్ నంబర్, అభ్యర్థన రకం మరియు వివరాలు నమోదు చేయండి.";
       return;
     }
@@ -1704,7 +1706,7 @@ loadMarketUpdates();
     const text = [
       "FINEDUCATION INSTITUTE — Customer Help Desk",
       "Name: " + name,
-      "Mobile: " + phone,
+      "Mobile: " + normalizedPhone.slice(-10),
       "Request: " + type,
       ...extraDetails,
       "Details: " + message,
