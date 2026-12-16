@@ -38,7 +38,7 @@ All routes below are proposed Edge Function/API contracts, not existing endpoint
 
 | Method + route | Role | Purpose |
 |---|---|---|
-| POST `/customer-requests` | Customer | Create a request |
+| POST `/customer-requests` | Customer | Create a request via `public.create_customer_request` with a UUID idempotency key |
 | GET `/customer-requests` | Customer | List only own requests; cursor pagination |
 | GET `/customer-requests/{id}` | Customer | Read own request and customer-visible status |
 | GET `/admin/requests` | Admin | Filter/search/paginate all requests |
@@ -72,7 +72,9 @@ The example is sample data only. The authenticated user ID is taken from the ver
 - Trim and length-check subject/details; reject empty or oversized values.
 - Validate each category's form fields against a category-specific schema. Reject unknown keys rather than accepting arbitrary JSON.
 - Reject identity/payment secrets and sensitive fields, including PAN, Aadhaar, bank account/IFSC, OTP, password, full folio, and uploaded document contents.
-- Enforce request-body size, rate limits, and idempotency. Durable idempotency storage/atomic create handling is still a separate prerequisite; it is not present in the current SQL draft.
+- Call `public.create_customer_request(...)` only after server-side Bearer-token verification; the database derives the owner from `auth.uid()` and does not accept a client-supplied owner ID.
+- The current review-only SQL draft includes a durable per-user idempotency key and atomic create RPC. Reusing the same key returns the original request instead of creating a duplicate.
+- The RPC also applies a basic database limit of 5 new requests per customer per 10-minute window. Keep an Edge Function/WAF-level limit as an additional abuse-control layer.
 - Set owner ID, request number, initial status, timestamps, and audit event on the server/database.
 - Return only request ID, request number, category, subject, status, and timestamps needed by the customer UI.
 
@@ -148,7 +150,8 @@ Do not enable uploads as part of this API contract. Before enabling KYC:
 - Customer A cannot list/read Customer B's requests.
 - A client cannot spoof customer owner ID, status, assignment, or admin role.
 - Admin access is denied for inactive/non-admin accounts even if they manually call endpoints.
-- Invalid category payloads, sensitive keys, oversized bodies, and repeated submissions are rejected safely.
+- Invalid category payloads, sensitive keys, oversized bodies, and repeated submissions are handled safely; duplicate idempotency keys must return the original request.
+- Database request creation is limited to 5 new requests per customer per 10-minute window; verify the additional API/WAF limit.
 - Status transitions are validated and audited server-side.
 - Internal notes never appear in customer responses.
 - No service-role key or private Storage object URL is exposed to the browser.
@@ -157,4 +160,4 @@ Do not enable uploads as part of this API contract. Before enabling KYC:
 
 ## 11. Current status
 
-This contract is documentation only. No Edge Functions, API routes, Auth settings, database objects, Storage policies, customer persistence, Admin CRM, or KYC upload have been implemented by adding this file. The SQL remains a review-only draft; its idempotency table/atomic create path and runtime validation are not implemented. The production project and backup gates remain unresolved.
+This contract is documentation only. No Edge Functions, API routes, Auth settings, database objects, Storage policies, customer persistence, Admin CRM, or KYC upload have been implemented by adding this file. The SQL remains a review-only draft. It now specifies an idempotency table, atomic create RPC, and basic per-user database rate limit, but none have been executed or runtime-validated. The production project and backup gates remain unresolved.
