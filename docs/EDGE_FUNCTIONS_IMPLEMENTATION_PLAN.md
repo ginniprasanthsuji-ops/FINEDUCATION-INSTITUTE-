@@ -1,0 +1,126 @@
+# FINEDUCATION INSTITUTE — Customer/Admin Edge Functions Implementation Plan
+
+**Status:** Review-ready implementation plan; not deployed.
+**Branch:** `main`
+**Date:** 2026-12-16
+**Depends on:** `CUSTOMER_ADMIN_CRM_API_CONTRACT.md`, CRM backend design, review-only SQL draft, RLS test plan.
+
+## 1. Repository and project inspection findings
+
+Read-only inspection of Supabase project `jlxyprsbyoxxrzeemlag` found these active functions:
+
+- `backfill-amfi-nav` — JWT verification enabled.
+- `sync-amfi-nav` — JWT verification enabled.
+- `save-profile-identity` — JWT verification enabled.
+- `delete-account` — JWT verification enabled.
+
+The existing functions use Deno Edge Runtime and `@supabase/supabase-js@2`. Existing server functions retrieve the caller with `auth.getUser(token)`; privileged functions also read server-side secret configuration. This is useful runtime evidence, but their business logic and authorization helpers are not to be copied blindly.
+
+Important compatibility warning: the existing `sync-amfi-nav` calls `public.is_current_user_admin`, while the CRM architecture requires active membership in `private.admin_users`. The CRM must not treat an older admin RPC/profile flag as proof of CRM authorization. Use a dedicated, server-verified active-membership check.
+
+The current CRM schema is only a review draft. The live project inspection previously found no CRM tables. Therefore, deploying request-handling functions now would create non-working endpoints or encourage unsafe fallback behavior.
+
+## 2. Proposed function boundaries
+
+Prefer two separately authorized functions rather than one function with mixed customer/admin access:
+
+### A. `customer-requests`
+
+- `POST`: create a request for the authenticated user.
+- `GET`: list only that authenticated user's requests; cursor pagination.
+- `GET ?id=...`: read only an owned request and explicitly customer-safe status history.
+- Derive owner ID exclusively from the verified JWT user.
+- Reject any body-supplied owner, status, assigned admin, internal note, event actor, or admin flag.
+- Validate category-specific `form_data` using strict allow-lists.
+- Reject sensitive keys and values intended for PAN, Aadhaar, bank account/IFSC, OTP, password, full folio, or document contents.
+- Apply body-size limits, rate limits, and idempotency before insert.
+- Use a caller-scoped Supabase client for customer operations where possible; never use service role as a substitute for ownership checks.
+
+### B. `admin-customer-requests`
+
+- Require a verified JWT and a positive active-membership check against `private.admin_users` on every request.
+- `GET`: filtered, paginated queue.
+- `GET ?id=...`: request details, internal event history, and private notes.
+- `PATCH`: allow only status transition operation; validate transition matrix server-side and append audit event atomically.
+- `POST`: append internal note; never return notes from customer endpoints.
+- Reject client-supplied actor IDs and membership claims.
+- Use service-role access only after authentication and active-admin authorization have succeeded; scope every query by the target request ID and validate every field server-side.
+
+## 3. Required shared implementation controls
+
+1. Parse and validate the Authorization header; reject missing or malformed Bearer tokens.
+2. Resolve the user with Supabase Auth `getUser(token)`; do not decode JWT claims without verification.
+3. Use explicit method and content-type checks.
+4. Set a configured, exact-origin CORS allow-list before release. Do not assume wildcard CORS is acceptable for the customer portal.
+5. Limit request body size before JSON parsing; handle invalid JSON safely.
+6. Use category-specific Zod-equivalent runtime validation (or small explicit validators if no dependency is approved).
+7. Return stable error codes without SQL text, stack traces, tokens, or personal data.
+8. Add structured logs using request IDs only; never log request bodies, OTPs, identity numbers, notes, or uploaded document data.
+9. Add rate limiting and idempotency backed by database constraints/records, not process memory.
+10. Ensure admin status changes and audit events occur in one database transaction/RPC.
+11. Keep service-role keys in Edge Function secrets only; never put them in the frontend.
+12. Use explicit response allow-lists. Never serialize raw database rows to customers.
+
+## 4. Database prerequisites before function implementation
+
+The review-only SQL draft must be revised and tested before deployment:
+
+- Strict category-specific `form_data` key allow-lists and value constraints.
+- Explicit rejection of sensitive keys and unexpected nested payloads.
+- Database-enforced status transition matrix and append-only audit events.
+- A customer-safe status history RPC/view that cannot expose private events or actor metadata.
+- Confirm `private` schema is not exposed through the Data API; verify grants and API-exposed schemas.
+- Verify customer ownership RLS, active-admin authorization, and no anonymous access.
+- Add idempotency uniqueness and rate-limit persistence design.
+- Confirm all referenced tables, constraints, indexes, functions, and grants exist in the intended target project.
+
+Do not use the historical SIP restore migration as a substitute for this CRM schema.
+
+## 5. Security test matrix
+
+| Test | Expected result |
+|---|---|
+| No Authorization header | 401 |
+| Malformed/expired token | 401 |
+| Customer A creates request | Owner is set to A from verified token |
+| Customer submits owner ID for B | Field rejected; no record for B |
+| Customer A lists requests | Only A's records |
+| Customer A reads B's request ID | 404 |
+| Customer sends status/admin/note fields | 422 |
+| Unknown category or unknown form key | 422 |
+| PAN/Aadhaar/bank/OTP/password/full-folio key | 422 |
+| Oversized body or invalid JSON | 413/400 |
+| Repeated idempotency key with same payload | Same logical result; no duplicate |
+| Repeated idempotency key with different payload | 409 |
+| Non-admin calls admin function | 403 |
+| Inactive admin calls admin function | 403 |
+| Admin changes status using allowed transition | Success + one audit event |
+| Admin attempts forbidden transition | 409; no status/event mutation |
+| Customer response queried after admin note | Note absent |
+| Customer tries to access private event table | Denied |
+| Service-role key searched in frontend assets | No match |
+| CORS request from unapproved origin | Browser access not allowed |
+| Rate limit exceeded | 429 |
+
+Run these tests only in a disposable test project or isolated test database with synthetic users and records.
+
+## 6. Deployment sequence and hard gates
+
+1. Confirm the intended FINEDUCATION production project ID.
+2. Confirm a fresh database backup and a separate Storage object backup.
+3. Finalize and peer-review the CRM SQL; apply it first to a disposable test project.
+4. Run the complete RLS and database test matrix.
+5. Implement functions against the verified schema and existing Deno conventions.
+6. Run function-level tests with synthetic customer/admin identities.
+7. Deploy to a test project and verify JWT, CORS, ownership, admin membership, audit, and error behavior.
+8. Only after explicit release approval, deploy to production and run smoke tests.
+
+**Do not deploy or execute SQL against `jlxyprsbyoxxrzeemlag` based only on this document.** The production-project identity and database + Storage backup gates remain unconfirmed.
+
+## 7. Current implementation status
+
+- Existing Edge Functions inspected read-only.
+- No Edge Function created, overwritten, or deployed for CRM.
+- No database migration or SQL executed.
+- No Auth, Storage, secrets, or production settings changed.
+- Current Help Desk remains a WhatsApp enquiry handoff; customer persistence and Admin CRM are not live.
