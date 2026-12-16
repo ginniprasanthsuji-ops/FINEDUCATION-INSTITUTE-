@@ -77,6 +77,37 @@ The example is sample data only. Send a client-generated UUID in the `Idempotenc
 - Set owner ID, request number, initial status, timestamps, and audit event on the server/database.
 - Return only request ID, request number, category, subject, status, and timestamps needed by the customer UI.
 
+## 4A. Current Help Desk form adapter mapping
+
+The existing `index.html` Help Desk form currently submits to WhatsApp; it does not call this API. When an authenticated customer adapter is implemented, map the selected UI label to exactly one canonical category:
+
+| Current Help Desk option prefix | API category |
+|---|---|
+| Complaint | `complaint` |
+| New Service Request | `service_request` |
+| Order Status Enquiry | `order_enquiry` |
+| Income Tax Filing | `itr_support` |
+| SIP New Registration | `sip_registration` |
+| SIP Start | `sip_start` |
+| SIP Pause | `sip_pause` |
+| SIP Date Change | `sip_date_change` |
+| SIP Top-up | `sip_topup` |
+| SIP Doubts & Enquiry | `sip_enquiry` |
+
+For the API payload, use the selected option's readable label as a short `subject`, the customer's problem/request text as `details`, and only non-empty dynamic controls as `form_data`. Exact current dynamic field names:
+
+- New SIP: `sipNewFund`, `sipAmount`, `sipDate`, `sipDuration`.
+- SIP Start: `sipFundName`, `sipLastFour`, `sipStartMonth`, `sipStartAmount`.
+- SIP Pause: `sipFundName`, `sipLastFour`, `sipPauseMonth`, `sipPauseReason`.
+- SIP Date Change: `sipFundName`, `sipLastFour`, `sipCurrentDate`, `sipNewDate`, `sipEffectiveMonth`.
+- SIP Top-up: `sipFundName`, `sipLastFour`, `sipCurrentAmount`, `sipNewAmount`, `sipEffectiveMonth`.
+- ITR: `itrYear`, `itrIncome`.
+- Other categories: empty `form_data` until category-specific fields are designed.
+
+Do not pass the typed mobile number as a trusted identity field. The backend must use the verified Supabase Auth user ID and, where needed, the phone number from the verified Auth user record. The current form's name/mobile inputs are not yet persisted by the SQL schema. Decide and document any customer display-name storage separately before implementation; never trust a client-supplied user ID.
+
+The Edge Function draft accepts the canonical `category`, `subject`, `details`, and `form_data` contract. The browser-to-function adapter is not implemented, and the static form remains WhatsApp-only.
+
 ## 5. Customer read model
 
 Customer responses must be a deliberate allow-list:
