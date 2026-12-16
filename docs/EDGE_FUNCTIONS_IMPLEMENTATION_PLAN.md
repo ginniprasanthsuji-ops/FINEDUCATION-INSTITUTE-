@@ -140,7 +140,9 @@ Run these tests only in a disposable test project or isolated test database with
 ## 7. Current implementation status
 
 - Existing Edge Functions inspected read-only.
-- No Edge Function created, overwritten, or deployed for CRM.
+- A review-only customer-create Edge Function source draft is stored at `docs/code-drafts/customer-requests-edge-function.ts`; it is not in the deployable `supabase/functions/` directory and has not been deployed.
+- No live Edge Function created, overwritten, or deployed for CRM.
 - No database migration or SQL executed.
 - No Auth, Storage, secrets, or production settings changed.
+- The draft supports authenticated POST creation only; customer list/detail and Admin CRM endpoints remain future work.
 - Current Help Desk remains a WhatsApp enquiry handoff; customer persistence and Admin CRM are not live.
