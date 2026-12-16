@@ -12,7 +12,7 @@ Create three isolated test users in a non-production Supabase project:
 Also run anonymous/no-session checks.
 
 ## Required positive tests
-1. Customer A can insert a request with `customer_user_id = auth.uid()` and an allowed category.
+1. Customer A can create a request through `public.create_customer_request(...)`; the function derives `customer_user_id` from `auth.uid()`.
 2. Customer A can read their own request and its public request number/status.
 3. Admin A can list requests from both customers.
 4. Admin A can change status only through `public.admin_transition_customer_request`; direct table UPDATE is denied because both the UPDATE grant and UPDATE policy are absent. Assignment is disabled in this draft.
@@ -33,7 +33,7 @@ Also run anonymous/no-session checks.
 10. An inactive admin cannot access admin-only rows.
 11. A user with no active admin membership cannot invoke admin-only operations.
 12. Invalid categories, empty/oversized subject/details, non-object form_data, and form_data over the size limit are rejected.
-13. Direct table access cannot bypass column grants or RLS.
+13. Direct table INSERT is denied; customers can create requests only through the validated RPC. Direct table access cannot bypass column grants or RLS.
 14. Direct PostgREST insert with an unknown `form_data` key is rejected by the database trigger.
 15. Category-specific form keys are accepted only for their matching category; e.g. ITR keys cannot be submitted for a SIP request.
 16. Nested objects/arrays, oversized values, obvious PAN-like values, 12-digit Aadhaar-like values, and prohibited identity/bank fields are rejected. Regex checks are only heuristic; they do not detect every possible OTP or sensitive-data format.
@@ -44,7 +44,11 @@ Also run anonymous/no-session checks.
 - Inspect effective grants, RLS policies, function owners, SECURITY DEFINER search paths, and trigger behavior using the actual project roles.
 - Verify `private` schema exposure is disabled in Supabase API settings; no private tables are exposed through PostgREST.
 - Verify admin provisioning is performed only by a trusted operator/service role and never by a customer-editable profile field.
-- Add rate limits and idempotency at the API/Edge Function boundary.
+- Verify duplicate calls with the same customer + idempotency UUID return the original request and create only one audit event.
+- Verify different customers may use the same UUID without sharing request data.
+- Verify concurrent duplicate calls create exactly one request.
+- Verify the sixth new request inside a 10-minute window is rejected, the next window permits requests, and rejected attempts do not corrupt the counter.
+- Add a complementary API/Edge Function or WAF rate limit; database limiting is not a substitute for network-level abuse controls.
 - Add tests for every allowed and forbidden status transition through the RPC; verify no event is written for rejected transitions.
 - Validate that the database form-data allow-list stays synchronized with the frontend and Edge Function schemas.
 - Confirm backups, retention, deletion rules, and audit access.
@@ -55,7 +59,6 @@ This plan does not claim that customer request persistence, Admin CRM, notificat
 
 ## Additional implementation gates
 
-- Durable idempotency table/unique key and atomic create-request operation are not yet present in the SQL draft; repeated-submit tests remain blocked until implemented.
-- Persistent rate limiting is not yet implemented; do not treat in-memory Edge Function counters as sufficient.
+- The review-only SQL draft now specifies a durable per-customer idempotency key table, atomic create RPC, and persistent per-customer 5-per-10-minute counter. These are NOT runtime-tested; all listed concurrency and rollover tests remain blocked until disposable-project execution.
 - Private schema must be absent from the Supabase Data API exposed-schema configuration; verify in Dashboard before test sign-off.
 - Test with actual disposable Postgres/Supabase execution before any production migration. Static text checks do not establish SQL correctness.
