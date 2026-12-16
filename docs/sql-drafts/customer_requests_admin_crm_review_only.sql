@@ -181,7 +181,7 @@ begin
       raise exception using errcode = '22023', message = 'invalid_form_value';
     end if;
 
-    value_text := trim(both '"' from item.value::text);
+    value_text := item.value #>> '{}';
     if char_length(value_text) > 160 then
       raise exception using errcode = '22023', message = 'form_value_too_long';
     end if;
