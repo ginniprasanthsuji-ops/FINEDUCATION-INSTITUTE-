@@ -44,7 +44,18 @@ Prefer two separately authorized functions rather than one function with mixed c
 - `PATCH`: allow only status transition operation; validate transition matrix server-side and append audit event atomically.
 - `POST`: append internal note; never return notes from customer endpoints.
 - Reject client-supplied actor IDs and membership claims.
-- Use service-role access only after authentication and active-admin authorization have succeeded; scope every query by the target request ID and validate every field server-side.
+- Use the caller-scoped Supabase client carrying the verified admin JWT to call the `public.admin_list_customer_requests`, `public.admin_get_customer_request_detail`, `public.admin_transition_customer_request`, and `public.admin_add_customer_request_note` SECURITY DEFINER RPCs. Each RPC independently checks `private.is_active_admin()` and derives the actor from `auth.uid()`.
+- Do not query `private.*` through PostgREST while `private` is not exposed. Do not use service-role RPC calls for these operations because they would not preserve the caller's `auth.uid()`.
+
+## 2C. Admin SQL bridge RPCs — review-only draft
+
+The companion SQL draft now includes:
+- `public.admin_list_customer_requests`: bounded filters, request-number prefix, limit, and stable keyset cursor.
+- `public.admin_get_customer_request_detail`: admin-only request detail, event history, and internal notes.
+- `public.admin_add_customer_request_note`: append-only note insertion; actor comes from `auth.uid()`.
+- `public.admin_transition_customer_request`: existing audited status transition.
+
+All four require an authenticated caller and active `private.admin_users` membership inside SQL. The Edge Function must pass through the verified caller JWT when invoking them. They remain review-only and unexecuted. See `CRM_ADMIN_SQL_BRIDGE_SECURITY_REVIEW.md`.
 
 ## 2A. Exact mapping from the current Help Desk form
 
