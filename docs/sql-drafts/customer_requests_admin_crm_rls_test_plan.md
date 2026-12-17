@@ -96,3 +96,21 @@ These tests are required for the new review-only functions:
 18. Admin detail/notes responses are never reachable through the customer function or customer JWT.
 
 **Execution status:** Not executed. These are test cases only. The SQL draft and RPCs remain review-only; validate on a disposable Supabase project before any production change.
+
+
+## Customer Edge Function GET route tests — source added 2026-12-17
+
+1. Customer A calls GET list: only rows with `customer_user_id = auth.uid()` are returned.
+2. Active admin JWT accidentally calls customer GET list: only that admin user's own customer requests are returned, not the broader admin RLS queue.
+3. Customer A reads own request detail: only the documented customer-safe columns are returned.
+4. Customer A reads Customer B's request UUID: same 404 response as a nonexistent request.
+5. Customer A reads a request after an admin note is added: no internal notes, admin IDs, or private event actor IDs appear.
+6. Status history contains only `event_type, new_status, created_at`; it never returns event actor IDs or internal notes.
+7. Invalid request UUID, malformed cursor, oversized cursor, invalid limit, and oversized query string are rejected.
+8. Duplicate `created_at` timestamps paginate using the composite `(created_at,id)` order with no duplicate/omitted rows.
+9. Customer list response excludes `customer_user_id, assigned_admin_id, details, form_data`.
+10. Customer detail response excludes `assigned_admin_id, customer_user_id`, and all private fields.
+11. GET does not parse a request body or require the POST idempotency header.
+12. POST still requires UUID idempotency header and preserves existing create-request behavior.
+
+**Execution status:** Not executed. These are test cases only; validate using at least two customer accounts and one active admin account on a disposable project.
