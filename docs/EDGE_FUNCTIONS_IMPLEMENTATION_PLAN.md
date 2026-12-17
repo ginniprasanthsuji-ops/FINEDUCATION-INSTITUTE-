@@ -65,7 +65,7 @@ The existing `index.html` form is still WhatsApp-only. Its visible option labels
 
 For a persisted request, map the display label to the canonical category, the user-entered message to `details`, and a short fixed label to `subject`. Do not put the form's mobile number or full name into free-text details. Customer identity must come from verified Supabase Auth; use the verified Auth phone/profile only after the app has a real OTP session. The current static form has no Auth session and must remain WhatsApp handoff until OTP is implemented.
 
-The review-only Edge Function source draft validates mandatory SIP/ITR keys and basic amount/month/date formats, and omits optional blank fields. The companion SQL trigger enforces category-specific allowed keys and sensitive-value heuristics, but it does not independently enforce all required keys or numeric/date bounds; those database-level checks remain a hardening task before migration.
+The review-only Edge Function source draft validates mandatory SIP/ITR keys and basic amount/month/date formats, and omits optional blank fields. The current companion SQL draft also defines a separate `private.validate_required_customer_request_fields()` trigger for required SIP/ITR fields, SIP amount bounds, month formats, and SIP date bounds. These checks are present in source but remain unexecuted and runtime-unvalidated; review and disposable-project testing are still required before migration.
 ## 2B. Review-only browser OTP + create-request adapter
 
 A browser client draft is stored at `docs/code-drafts/customer-portal-client.ts`. It is deliberately outside the deployed website and is not connected to `index.html`.
