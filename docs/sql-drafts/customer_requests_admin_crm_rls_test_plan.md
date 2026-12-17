@@ -82,7 +82,7 @@ These tests are required for the new review-only functions:
 4. Active admin uses each valid status/category filter: only matching rows are returned.
 5. Invalid status/category, malformed request-number prefix, limit 0/51, or half-specified cursor: SQLSTATE `22023`.
 6. Active admin paginates with duplicate `created_at` values: tuple cursor `(created_at,id)` produces no duplicates or omissions.
-7. Inactive an admin after a valid session has been established, then invokes every Admin RPC: denied immediately.
+7. Deactivate an admin after a valid session has been established, then invokes every Admin RPC: denied immediately.
 8. Active admin fetches a known request detail: request, admin event history, and internal notes are returned.
 9. Nonexistent request detail: not-found; no unrelated request data.
 10. Active admin adds a valid note: returned note ID exists and note author equals `auth.uid()`.
