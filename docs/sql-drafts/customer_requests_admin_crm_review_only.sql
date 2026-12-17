@@ -632,7 +632,7 @@ commit;
     and (p_before_created_at is null or
          (cr.created_at, cr.id) < (p_before_created_at, p_before_id))
   order by cr.created_at desc, cr.id desc
-  limit p_limit;
+  limit p_limit + 1;
 end;
 $admin_list$;
 revoke all on function public.admin_list_customer_requests(text,text,text,integer,timestamptz,uuid) from public, anon;
