@@ -252,6 +252,496 @@ $transition$;
 revoke all on function public.admin_transition_customer_request(uuid, text) from public, anon;
 grant execute on function public.admin_transition_customer_request(uuid, text) to authenticated;
 
+-- Admin-only, caller-identity-preserving RPC bridge.
+-- These functions are intentionally in public because private is not exposed
+-- through the Data API. Each function checks active membership internally.
+create or replace function public.admin_list_customer_requests(
+  p_status text default null,
+  p_category text default null,
+  p_request_number_prefix text default null,
+  p_limit integer default 20,
+  p_before_created_at timestamptz default null,
+  p_before_id uuid default null
+)
+returns table (
+  id uuid,
+  request_number text,
+  category text,
+  subject text,
+  status text,
+  created_at timestamptz,
+  updated_at timestamptz,
+  assigned_admin_id uuid
+)
+language plpgsql
+stable
+security definer
+set search_path = pg_catalog, public, private
+as $admin_list$
+begin
+  if auth.uid() is null or not private.is_active_admin() then
+    raise exception using errcode = '42501', message = 'forbidden';
+  end if;
+
+  if p_status is not null and p_status not in
+    ('submitted','in_review','waiting_for_customer','resolved','closed') then
+    raise exception using errcode = '22023', message = 'invalid_status_filter';
+  end if;
+  if p_category is not null and p_category not in (
+    'complaint','service_request','order_enquiry','itr_support',
+    'sip_registration','sip_start','sip_pause','sip_date_change',
+    'sip_topup','sip_enquiry'
+  ) then
+    raise exception using errcode = '22023', message = 'invalid_category_filter';
+  end if;
+  if p_request_number_prefix is not null and
+     p_request_number_prefix !~ '^FD-[A-Z0-9]{1,10}
+-- One fixed 10-minute window per customer; maximum 5 new requests per window.
+create or replace function public.create_customer_request(
+  p_idempotency_key uuid,
+  p_category text,
+  p_subject text,
+  p_details text,
+  p_form_data jsonb default '{}'::jsonb
+)
+returns table (
+  request_id uuid,
+  request_number text,
+  request_status text,
+  request_created_at timestamptz,
+  idempotent_replay boolean
+)
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private
+as $create_request$
+declare
+  v_user_id uuid := auth.uid();
+  v_existing_request_id uuid;
+  v_existing_fingerprint text;
+  v_fingerprint text;
+  v_request_id uuid;
+  v_request_number text;
+  v_status text;
+  v_created_at timestamptz;
+  v_inserted integer;
+  v_count integer;
+  v_window_started_at timestamptz;
+begin
+  if v_user_id is null then
+    raise exception using errcode = '42501', message = 'unauthorized';
+  end if;
+
+  if p_idempotency_key is null then
+    raise exception using errcode = '22023', message = 'idempotency_key_required';
+  end if;
+
+  -- Validate before claiming the idempotency key.
+  if p_category is null or p_category not in (
+    'complaint', 'service_request', 'order_enquiry', 'itr_support',
+    'sip_registration', 'sip_start', 'sip_pause', 'sip_date_change',
+    'sip_topup', 'sip_enquiry'
+  ) then
+    raise exception using errcode = '22023', message = 'invalid_category';
+  end if;
+  if p_subject is null or char_length(trim(p_subject)) not between 1 and 160
+     or p_details is null or char_length(trim(p_details)) not between 1 and 5000 then
+    raise exception using errcode = '22023', message = 'invalid_request_text';
+  end if;
+  if p_form_data is null or jsonb_typeof(p_form_data) <> 'object'
+     or pg_column_size(p_form_data) > 8192 then
+    raise exception using errcode = '22023', message = 'invalid_form_data';
+  end if;
+
+  v_fingerprint := md5(jsonb_build_object(
+    'category', p_category,
+    'subject', trim(p_subject),
+    'details', trim(p_details),
+    'form_data', p_form_data
+  )::text);
+
+  insert into private.customer_request_idempotency
+    (customer_user_id, idempotency_key, payload_fingerprint, request_id)
+  values (v_user_id, p_idempotency_key, v_fingerprint, null)
+  on conflict (customer_user_id, idempotency_key) do nothing;
+  get diagnostics v_inserted = row_count;
+
+  if v_inserted = 0 then
+    select i.request_id, i.payload_fingerprint
+    into v_existing_request_id, v_existing_fingerprint
+    from private.customer_request_idempotency i
+    where i.customer_user_id = v_user_id
+      and i.idempotency_key = p_idempotency_key;
+
+    if v_existing_fingerprint is distinct from v_fingerprint then
+      raise exception using errcode = '22023', message = 'idempotency_key_payload_mismatch';
+    end if;
+    if v_existing_request_id is null then
+      raise exception using errcode = '40001', message = 'request_in_progress_retry';
+    end if;
+
+    return query
+    select cr.id, cr.request_number, cr.status, cr.created_at, true
+    from public.customer_requests cr
+    where cr.id = v_existing_request_id
+      and cr.customer_user_id = v_user_id;
+    return;
+  end if;
+
+  -- Serialize rate accounting for this user to avoid concurrent bypass.
+  perform pg_advisory_xact_lock(hashtextextended(v_user_id::text, 0));
+
+  insert into private.customer_request_rate_limits
+    (customer_user_id, window_started_at, request_count)
+  values (v_user_id, now(), 1)
+  on conflict (customer_user_id) do update
+  set window_started_at = case
+        when private.customer_request_rate_limits.window_started_at <= now() - interval '10 minutes'
+          then now()
+        else private.customer_request_rate_limits.window_started_at
+      end,
+      request_count = case
+        when private.customer_request_rate_limits.window_started_at <= now() - interval '10 minutes'
+          then 1
+        else private.customer_request_rate_limits.request_count + 1
+      end
+  returning request_count, window_started_at
+  into v_count, v_window_started_at;
+
+  if v_count > 5 then
+    raise exception using errcode = 'P0001', message = 'rate_limited';
+  end if;
+
+  insert into public.customer_requests
+    (customer_user_id, category, subject, details, form_data)
+  values
+    (v_user_id, p_category, trim(p_subject), trim(p_details), p_form_data)
+  returning id, customer_requests.request_number, customer_requests.status, customer_requests.created_at
+  into v_request_id, v_request_number, v_status, v_created_at;
+
+  update private.customer_request_idempotency
+  set request_id = v_request_id
+  where customer_user_id = v_user_id
+    and idempotency_key = p_idempotency_key;
+
+  return query select v_request_id, v_request_number, v_status, v_created_at, false;
+end;
+$create_request$;
+revoke all on function public.create_customer_request(uuid, text, text, text, jsonb) from public, anon;
+grant execute on function public.create_customer_request(uuid, text, text, text, jsonb) to authenticated;
+
+-- Customer-safe status history: own request only; no actor IDs or private notes.
+create or replace function public.get_my_customer_request_status_history(p_request_id uuid)
+returns table (event_type text, new_status text, created_at timestamptz)
+language plpgsql
+stable
+security definer
+set search_path = pg_catalog, public, private
+as $history$
+begin
+  if auth.uid() is null then
+    raise exception using errcode = '42501', message = 'unauthorized';
+  end if;
+
+  if not exists (
+    select 1 from public.customer_requests cr
+    where cr.id = p_request_id and cr.customer_user_id = auth.uid()
+  ) then
+    raise exception using errcode = 'P0002', message = 'not_found';
+  end if;
+
+  return query
+  select e.event_type, e.new_status, e.created_at
+  from private.customer_request_events e
+  where e.request_id = p_request_id
+  order by e.created_at asc;
+end;
+$history$;
+revoke all on function public.get_my_customer_request_status_history(uuid) from public, anon;
+grant execute on function public.get_my_customer_request_status_history(uuid) to authenticated;
+
+drop trigger if exists customer_requests_touch_updated_at on public.customer_requests;
+create trigger customer_requests_touch_updated_at
+before update on public.customer_requests
+for each row execute function private.touch_customer_request_updated_at();
+
+drop trigger if exists customer_requests_log_event on public.customer_requests;
+create trigger customer_requests_log_event
+after insert or update of status on public.customer_requests
+for each row execute function private.log_customer_request_event();
+
+drop trigger if exists customer_requests_validate_form_data on public.customer_requests;
+create trigger customer_requests_validate_form_data
+before insert or update of category, form_data on public.customer_requests
+for each row execute function private.validate_customer_request_form_data();
+
+alter table public.customer_requests enable row level security;
+alter table private.admin_users enable row level security;
+alter table private.customer_request_events enable row level security;
+alter table private.customer_request_admin_notes enable row level security;
+
+revoke all on public.customer_requests from public, anon, authenticated;
+grant select on public.customer_requests to authenticated;
+-- Customer inserts are only allowed through public.create_customer_request().
+
+drop policy if exists customer_requests_read_own_or_admin on public.customer_requests;
+create policy customer_requests_read_own_or_admin
+on public.customer_requests for select to authenticated
+using (customer_user_id = auth.uid() or private.is_active_admin());
+
+drop policy if exists customer_requests_insert_own on public.customer_requests;
+-- No direct INSERT policy: the authenticated customer uses the validated RPC.
+
+-- No direct UPDATE grant or policy. Status updates must use the audited RPC.
+drop policy if exists customer_requests_admin_update on public.customer_requests;
+
+-- Private tables have no client-role table grants. Admin Edge Functions must
+-- verify active membership first and use server-side credentials for admin reads.
+revoke all on private.admin_users from public, anon, authenticated;
+revoke all on private.customer_request_events from public, anon, authenticated;
+revoke all on private.customer_request_admin_notes from public, anon, authenticated;
+revoke all on private.customer_request_idempotency from public, anon, authenticated;
+revoke all on private.customer_request_rate_limits from public, anon, authenticated;
+
+
+-- Database-level mandatory form checks. These are required because authenticated
+-- users can call the public create RPC directly, bypassing Edge Function checks.
+create or replace function private.validate_required_customer_request_fields()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, private, public
+as $required_fields$
+declare
+  required_keys text[];
+  required_key text;
+  amount_text text;
+  amount_value numeric;
+  month_text text;
+begin
+  required_keys := case new.category
+    when 'sip_registration' then array['sipAmount']
+    when 'sip_start' then array['sipStartMonth','sipStartAmount']
+    when 'sip_pause' then array['sipPauseMonth']
+    when 'sip_date_change' then array['sipCurrentDate','sipNewDate','sipEffectiveMonth']
+    when 'sip_topup' then array['sipCurrentAmount','sipNewAmount','sipEffectiveMonth']
+    when 'itr_support' then array['itrYear','itrIncome']
+    else array[]::text[]
+  end;
+
+  foreach required_key in array required_keys loop
+    if not (new.form_data ? required_key)
+       or nullif(trim(new.form_data ->> required_key), '') is null then
+      raise exception using errcode = '22023', message = 'required_form_field_missing';
+    end if;
+  end loop;
+
+  if new.category = 'sip_registration' then
+    amount_text := new.form_data ->> 'sipAmount';
+  elsif new.category = 'sip_start' then
+    amount_text := new.form_data ->> 'sipStartAmount';
+  elsif new.category = 'sip_topup' then
+    amount_text := new.form_data ->> 'sipNewAmount';
+  else
+    amount_text := null;
+  end if;
+
+  if amount_text is not null then
+    if amount_text !~ '^[0-9]+([.][0-9]{1,2})?$' then
+      raise exception using errcode = '22023', message = 'invalid_sip_amount';
+    end if;
+    amount_value := amount_text::numeric;
+    if amount_value < 100 or amount_value > 10000000 then
+      raise exception using errcode = '22023', message = 'invalid_sip_amount';
+    end if;
+  end if;
+
+  if new.category = 'sip_topup' then
+    amount_text := new.form_data ->> 'sipCurrentAmount';
+    if amount_text !~ '^[0-9]+([.][0-9]{1,2})?$' then
+      raise exception using errcode = '22023', message = 'invalid_current_sip_amount';
+    end if;
+    amount_value := amount_text::numeric;
+    if amount_value < 100 or amount_value > 10000000 then
+      raise exception using errcode = '22023', message = 'invalid_current_sip_amount';
+    end if;
+  end if;
+
+  if new.category = 'sip_start' then
+    month_text := new.form_data ->> 'sipStartMonth';
+  elsif new.category = 'sip_pause' then
+    month_text := new.form_data ->> 'sipPauseMonth';
+  elsif new.category in ('sip_date_change','sip_topup') then
+    month_text := new.form_data ->> 'sipEffectiveMonth';
+  else
+    month_text := null;
+  end if;
+  if month_text is not null and month_text !~ '^[0-9]{4}-(0[1-9]|1[0-2])$' then
+    raise exception using errcode = '22023', message = 'invalid_effective_month';
+  end if;
+
+  if new.category = 'sip_date_change' and (
+    coalesce(new.form_data ->> 'sipCurrentDate', '') !~ '^([1-9]|1[0-9]|2[0-8])$'
+    or coalesce(new.form_data ->> 'sipNewDate', '') !~ '^([1-9]|1[0-9]|2[0-8])$'
+  ) then
+    raise exception using errcode = '22023', message = 'invalid_sip_date';
+  end if;
+
+  if new.category = 'sip_registration'
+     and nullif(new.form_data ->> 'sipDate', '') is not null
+     and (new.form_data ->> 'sipDate') !~ '^([1-9]|1[0-9]|2[0-8])$' then
+    raise exception using errcode = '22023', message = 'invalid_sip_date';
+  end if;
+
+  return new;
+end;
+$required_fields$;
+revoke all on function private.validate_required_customer_request_fields() from public, anon, authenticated;
+
+drop trigger if exists customer_requests_validate_required_fields on public.customer_requests;
+create trigger customer_requests_validate_required_fields
+before insert or update of category, form_data on public.customer_requests
+for each row execute function private.validate_required_customer_request_fields();
+
+
+commit;
+
+-- Trusted operator bootstrap is a separate, manually reviewed operation:
+-- INSERT INTO private.admin_users (user_id, active, created_by)
+-- VALUES ('<ADMIN_AUTH_USER_UUID>', true, '<TRUSTED_OPERATOR_AUTH_UUID>');
+--
+-- Remaining separate controls: admin note RPC/Edge Function, retention,
+-- notification delivery, and abuse monitoring. The create RPC enforces a basic
+-- per-user database rate limit; edge/WAF abuse controls are still recommended.
+ then
+    raise exception using errcode = '22023', message = 'invalid_request_prefix';
+  end if;
+  if p_limit is null or p_limit < 1 or p_limit > 50 then
+    raise exception using errcode = '22023', message = 'invalid_page_limit';
+  end if;
+  if (p_before_created_at is null) <> (p_before_id is null) then
+    raise exception using errcode = '22023', message = 'invalid_page_cursor';
+  end if;
+
+  return query
+  select cr.id, cr.request_number, cr.category, cr.subject, cr.status,
+         cr.created_at, cr.updated_at, cr.assigned_admin_id
+  from public.customer_requests cr
+  where (p_status is null or cr.status = p_status)
+    and (p_category is null or cr.category = p_category)
+    and (p_request_number_prefix is null or cr.request_number like p_request_number_prefix || '%')
+    and (p_before_created_at is null or
+         (cr.created_at, cr.id) < (p_before_created_at, p_before_id))
+  order by cr.created_at desc, cr.id desc
+  limit p_limit;
+end;
+$admin_list$;
+revoke all on function public.admin_list_customer_requests(text,text,text,integer,timestamptz,uuid) from public, anon;
+grant execute on function public.admin_list_customer_requests(text,text,text,integer,timestamptz,uuid) to authenticated;
+
+create or replace function public.admin_get_customer_request_detail(p_request_id uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = pg_catalog, public, private
+as $admin_detail$
+declare
+  v_request public.customer_requests%rowtype;
+  v_events jsonb;
+  v_notes jsonb;
+begin
+  if auth.uid() is null or not private.is_active_admin() then
+    raise exception using errcode = '42501', message = 'forbidden';
+  end if;
+  if p_request_id is null then
+    raise exception using errcode = '22023', message = 'request_id_required';
+  end if;
+
+  select cr.* into v_request
+  from public.customer_requests cr
+  where cr.id = p_request_id;
+  if not found then
+    raise exception using errcode = 'P0002', message = 'not_found';
+  end if;
+
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'event_type', e.event_type,
+    'old_status', e.old_status,
+    'new_status', e.new_status,
+    'actor_user_id', e.actor_user_id,
+    'created_at', e.created_at
+  ) order by e.created_at asc, e.id asc), '[]'::jsonb)
+  into v_events
+  from private.customer_request_events e
+  where e.request_id = p_request_id;
+
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'id', n.id,
+    'note', n.note,
+    'admin_user_id', n.admin_user_id,
+    'created_at', n.created_at
+  ) order by n.created_at desc, n.id desc), '[]'::jsonb)
+  into v_notes
+  from private.customer_request_admin_notes n
+  where n.request_id = p_request_id;
+
+  return jsonb_build_object(
+    'request', jsonb_build_object(
+      'id', v_request.id,
+      'request_number', v_request.request_number,
+      'customer_user_id', v_request.customer_user_id,
+      'category', v_request.category,
+      'subject', v_request.subject,
+      'details', v_request.details,
+      'form_data', v_request.form_data,
+      'status', v_request.status,
+      'assigned_admin_id', v_request.assigned_admin_id,
+      'created_at', v_request.created_at,
+      'updated_at', v_request.updated_at
+    ),
+    'events', v_events,
+    'internal_notes', v_notes
+  );
+end;
+$admin_detail$;
+revoke all on function public.admin_get_customer_request_detail(uuid) from public, anon;
+grant execute on function public.admin_get_customer_request_detail(uuid) to authenticated;
+
+create or replace function public.admin_add_customer_request_note(
+  p_request_id uuid,
+  p_note text
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private
+as $admin_note$
+declare
+  v_note_id uuid;
+begin
+  if auth.uid() is null or not private.is_active_admin() then
+    raise exception using errcode = '42501', message = 'forbidden';
+  end if;
+  if p_request_id is null then
+    raise exception using errcode = '22023', message = 'request_id_required';
+  end if;
+  if p_note is null or char_length(trim(p_note)) not between 1 and 4000 then
+    raise exception using errcode = '22023', message = 'invalid_note';
+  end if;
+  if not exists (select 1 from public.customer_requests cr where cr.id = p_request_id) then
+    raise exception using errcode = 'P0002', message = 'not_found';
+  end if;
+
+  insert into private.customer_request_admin_notes
+    (request_id, admin_user_id, note)
+  values (p_request_id, auth.uid(), trim(p_note))
+  returning id into v_note_id;
+  return v_note_id;
+end;
+$admin_note$;
+revoke all on function public.admin_add_customer_request_note(uuid,text) from public, anon;
+grant execute on function public.admin_add_customer_request_note(uuid,text) to authenticated;
+
 -- Atomic customer request creation with durable idempotency and a database rate limit.
 -- One fixed 10-minute window per customer; maximum 5 new requests per window.
 create or replace function public.create_customer_request(
