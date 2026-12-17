@@ -88,6 +88,7 @@ Every request must:
 - Default limit 20, maximum 50.
 - Sort by `created_at DESC, id DESC`; use validated keyset cursor.
 - Search must be bounded and indexed; do not allow unrestricted full-text scans over customer details.
+- Call `public.admin_list_customer_requests(p_status, p_category, p_request_number_prefix, p_limit, p_before_created_at, p_before_id)` through the caller-scoped client. The SQL function validates filters, limits, cursor pairing, and active membership.
 - Queue row projection: `id, request_number, category, subject, status, created_at, updated_at, assigned_admin_id`.
 - Do not return customer identity details in the queue list. Load them only in the authorized detail view.
 
@@ -97,8 +98,8 @@ Every request must:
 Return:
 - Request: `id, request_number, customer_user_id, category, subject, details, form_data, status, assigned_admin_id, created_at, updated_at`.
 - Customer contact: obtain only from verified Auth user record by `customer_user_id`; return the minimum required contact fields (verified phone and display name only if explicitly available).
-- Event history: `event_type, old_status, new_status, actor_user_id, created_at`.
-- Internal notes: `id, note, admin_user_id, created_at`.
+- Call `public.admin_get_customer_request_detail(p_request_id)` through the caller-scoped client. It returns the request projection, admin-only event history (`event_type, old_status, new_status, actor_user_id, created_at`) and internal notes (`id, note, admin_user_id, created_at`).
+- The Edge Function may separately retrieve minimum Auth contact fields using the verified Admin API only after its active-admin check; never expose Auth secrets or tokens.
 - Never expose Auth secrets, access/refresh tokens, OTP metadata, password hashes, or private Storage URLs.
 
 ### 3.3 Status transition
@@ -121,9 +122,8 @@ Body:
 { "operation": "add_note", "note": "Customer contacted; awaiting confirmation." }
 ```
 - Validate note length 1–4000 after trimming.
-- Verify request exists before insert.
-- Derive `admin_user_id` from the verified JWT user; never accept it from the body.
-- Insert through a dedicated `public.admin_add_customer_request_note(p_request_id, p_note)` SECURITY DEFINER RPC using the caller-scoped client and verified admin JWT. The RPC must derive `admin_user_id` from `auth.uid()` and check active membership internally. Do not query the unexposed `private` schema through PostgREST or use a service-role request that loses the caller identity. See `CRM_ADMIN_SQL_BRIDGE_SECURITY_REVIEW.md`.
+- Call `public.admin_add_customer_request_note(p_request_id, p_note)` through the caller-scoped client.
+- The RPC verifies active membership, validates request and note, and derives `admin_user_id` only from `auth.uid()`. Never accept actor IDs from the body.
 - Notes are append-only for the browser API: no edit/delete endpoint.
 - Never include notes in any customer response.
 
