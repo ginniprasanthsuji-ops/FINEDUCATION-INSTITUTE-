@@ -1,6 +1,6 @@
 # FINEDUCATION INSTITUTE — Customer Dashboard + Admin CRM Read API Specification
 
-**Status:** Review-only implementation specification; not deployed or runtime-tested.  
+**Status:** Review-only implementation specification; customer GET/POST source draft updated, not deployed or runtime-tested.  
 **Branch:** `main`  
 **Date:** 2026-12-17  
 **Depends on:** `CUSTOMER_ADMIN_CRM_API_CONTRACT.md`, `EDGE_FUNCTIONS_IMPLEMENTATION_PLAN.md`, review-only SQL draft.
@@ -10,8 +10,8 @@
 Define the read and admin workflow surface needed after the existing customer OTP + create-request source draft. This document is an implementation contract, not a claim that these endpoints or screens exist.
 
 Two independently authorized Edge Functions remain mandatory:
-- `customer-requests`: customer create, list, and own-request detail.
-- `admin-customer-requests`: admin queue, request detail, status changes, and internal notes.
+- `customer-requests`: customer create, list, and own-request detail. GET list/detail routes are now present in the source draft; not deployed or runtime-tested.
+- `admin-customer-requests`: admin queue, request detail, status changes, and internal notes. A source draft is present; not deployed or runtime-tested.
 
 Never mix admin privileges into the customer function.
 
@@ -77,7 +77,7 @@ Every request must:
 1. Verify Bearer token using Supabase Auth `getUser(token)`.
 2. Check active membership in `private.admin_users` on that request, not just at login.
 3. Return 401 for missing/invalid session and 403 for inactive/non-admin membership.
-4. Use service-role credentials only after the active membership check; keep them in Edge Function secrets and never return them.
+4. Use caller-scoped Supabase client with verified Admin JWT for the Admin SQL bridge RPCs. Do not use service-role RPC calls for functions relying on `auth.uid()`.
 5. Use explicit response projections and stable error codes.
 
 ### 3.1 Queue
@@ -201,4 +201,4 @@ No production activation until all are true:
 - Customer A/B isolation, admin authorization, status transition, notes privacy, idempotency, and rate-limit tests pass.
 - Production release is explicitly approved.
 
-**Current truth:** This specification is not an implementation. No endpoint, dashboard screen, SQL migration, Edge Function deployment, Auth setting, or Storage policy was changed by adding this document.
+**Current truth:** Customer and Admin Edge Function source drafts now cover the specified API routes, but neither has been compiled, deployed, or runtime-tested. No dashboard screen, SQL migration, Auth setting, or Storage policy was changed by these source drafts.
