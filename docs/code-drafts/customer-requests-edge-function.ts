@@ -204,6 +204,7 @@ Deno.serve(async (req: Request) => {
           .from("customer_requests")
           .select("id,request_number,category,subject,details,form_data,status,created_at,updated_at")
           .eq("id", requestId)
+          .eq("customer_user_id", userResult.user.id)
           .maybeSingle();
         if (detailError) {
           console.error("customer request detail query failed", { code: detailError.code });
@@ -253,6 +254,7 @@ Deno.serve(async (req: Request) => {
       let query = supabase
         .from("customer_requests")
         .select("id,request_number,category,subject,status,created_at,updated_at")
+        .eq("customer_user_id", userResult.user.id)
         .order("created_at", { ascending: false })
         .order("id", { ascending: false })
         .limit(limit + 1);
