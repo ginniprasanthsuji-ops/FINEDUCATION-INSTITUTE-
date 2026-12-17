@@ -94,6 +94,22 @@ Before this draft can be integrated, configure the verified project's URL and pu
 
 Limitations: the current database schema does not persist the typed display name; the adapter intentionally does not pretend that it does. It does not implement customer request listing/detail or Admin CRM. It has not been compiled, browser-tested, or connected to a live Supabase project.
 
+## 2D. Review-only Admin Edge Function source draft
+
+A first source draft now exists at `docs/code-drafts/admin-customer-requests-edge-function.ts`.
+
+It implements:
+- Verified Bearer JWT using Supabase Auth `getUser(token)`.
+- Exact-origin CORS allow-list and method-specific handling.
+- Admin queue with status/category/prefix filters and cursor pagination.
+- Admin request detail via `admin_get_customer_request_detail`.
+- Status changes via caller-scoped `admin_transition_customer_request`.
+- Append-only notes via caller-scoped `admin_add_customer_request_note`.
+- No service-role secret and no direct PostgREST access to `private.*`.
+- Body/query size limits, strict body-key checks, and stable error responses.
+
+This source is not deployed, compiled, or runtime-tested. It depends on the review-only SQL bridge RPCs and must first be tested on a disposable project. The customer detail API still needs an explicit product decision on whether/how to expose verified customer contact fields to Admins; the current SQL bridge returns the customer Auth UUID only.
+
 ## 3. Required shared implementation controls
 
 1. Parse and validate the Authorization header; reject missing or malformed Bearer tokens.
