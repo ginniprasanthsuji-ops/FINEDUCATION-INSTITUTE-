@@ -67,3 +67,32 @@ This plan does not claim that customer request persistence, Admin CRM, notificat
 - The review-only SQL draft now specifies a durable per-customer idempotency key table, atomic create RPC, persistent per-customer 5-per-10-minute counter, and a database trigger for mandatory SIP/ITR fields and basic amount/date/month bounds. These are NOT runtime-tested; all listed concurrency and rollover tests remain blocked until disposable-project execution.
 - Private schema must be absent from the Supabase Data API exposed-schema configuration; verify in Dashboard before test sign-off.
 - Test with actual disposable Postgres/Supabase execution before any production migration. Static text checks do not establish SQL correctness.
+
+
+## Admin SQL bridge RPC tests — added 2026-12-17
+
+These tests are required for the new review-only functions:
+- `public.admin_list_customer_requests`
+- `public.admin_get_customer_request_detail`
+- `public.admin_add_customer_request_note`
+
+1. Anonymous caller invokes each Admin RPC: denied; no row or note data returned.
+2. Authenticated non-admin invokes each Admin RPC: SQLSTATE `42501`.
+3. Active admin lists the queue with no filters: only the documented queue columns are returned.
+4. Active admin uses each valid status/category filter: only matching rows are returned.
+5. Invalid status/category, malformed request-number prefix, limit 0/51, or half-specified cursor: SQLSTATE `22023`.
+6. Active admin paginates with duplicate `created_at` values: tuple cursor `(created_at,id)` produces no duplicates or omissions.
+7. Inactive an admin after a valid session has been established, then invokes every Admin RPC: denied immediately.
+8. Active admin fetches a known request detail: request, admin event history, and internal notes are returned.
+9. Nonexistent request detail: not-found; no unrelated request data.
+10. Active admin adds a valid note: returned note ID exists and note author equals `auth.uid()`.
+11. Caller includes forged `admin_user_id` or actor fields in an API body: Edge Function rejects unknown keys; database RPC signature accepts no actor ID.
+12. Customer invokes customer status-history RPC for own request: no internal notes or actor IDs.
+13. Customer invokes customer status-history RPC for another user's request: not-found.
+14. `PUBLIC` and `anon` have no EXECUTE on Admin bridge RPCs; `authenticated` has EXECUTE, with active membership still checked inside each function.
+15. `private` remains absent from Data API exposed schemas; all private tables retain no direct grants to `anon` or `authenticated`.
+16. Admin RPCs are invoked through a caller-scoped JWT client; tests must confirm `auth.uid()` is the signed-in admin, not service-role/null.
+17. Admin queue projection does not return customer contact, details, form data, event rows, or internal notes.
+18. Admin detail/notes responses are never reachable through the customer function or customer JWT.
+
+**Execution status:** Not executed. These are test cases only. The SQL draft and RPCs remain review-only; validate on a disposable Supabase project before any production change.
