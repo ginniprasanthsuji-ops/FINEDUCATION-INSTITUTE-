@@ -106,7 +106,7 @@ For the API payload, use the selected option's readable label as a short `subjec
 
 Do not pass the typed mobile number as a trusted identity field. The backend must use the verified Supabase Auth user ID and, where needed, the phone number from the verified Auth user record. The current form's name/mobile inputs are not yet persisted by the SQL schema. Decide and document any customer display-name storage separately before implementation; never trust a client-supplied user ID.
 
-The Edge Function draft accepts the canonical `category`, `subject`, `details`, and `form_data` contract. The browser-to-function adapter is not implemented, and the static form remains WhatsApp-only.
+The Edge Function draft accepts the canonical `category`, `subject`, `details`, and `form_data` contract. The review-only browser adapter now includes authenticated `listCustomerRequests()` and `getCustomerRequestDetail()` read helpers in `docs/code-drafts/customer-portal-client.ts`. It obtains the current Supabase session, verifies the user with `auth.getUser(accessToken)`, and sends the Bearer token plus publishable/anon `apikey` to the exact customer function URL. The static form remains WhatsApp-only; the adapter is not imported by `index.html`.
 
 ## 5. Customer read model
 
@@ -190,4 +190,4 @@ Do not enable uploads as part of this API contract. Before enabling KYC:
 
 ## 11. Current status
 
-This contract is documentation only. No Edge Functions, API routes, Auth settings, database objects, Storage policies, customer persistence, Admin CRM, or KYC upload have been implemented by adding this file. The SQL remains a review-only draft. It now specifies an idempotency table, atomic create RPC, and basic per-user database rate limit, but none have been executed or runtime-validated. The production project and backup gates remain unresolved.
+This contract is documentation only. Customer list/detail browser adapter source drafts and matching GET Edge Function source are now present, but they are not connected to `index.html`, deployed, compiled, or runtime tested. No Auth settings, database objects, Storage policies, customer persistence, Admin CRM, or KYC upload have been enabled in production. The SQL remains a review-only draft. It now specifies an idempotency table, atomic create RPC, and basic per-user database rate limit, but none have been executed or runtime-validated. The production project and backup gates remain unresolved.
