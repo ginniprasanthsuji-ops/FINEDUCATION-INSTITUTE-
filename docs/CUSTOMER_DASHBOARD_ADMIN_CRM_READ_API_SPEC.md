@@ -123,7 +123,7 @@ Body:
 - Validate note length 1–4000 after trimming.
 - Verify request exists before insert.
 - Derive `admin_user_id` from the verified JWT user; never accept it from the body.
-- Insert only after active-admin check, using service-role client server-side or a dedicated SECURITY DEFINER RPC with equivalent authorization.
+- Insert through a dedicated `public.admin_add_customer_request_note(p_request_id, p_note)` SECURITY DEFINER RPC using the caller-scoped client and verified admin JWT. The RPC must derive `admin_user_id` from `auth.uid()` and check active membership internally. Do not query the unexposed `private` schema through PostgREST or use a service-role request that loses the caller identity. See `CRM_ADMIN_SQL_BRIDGE_SECURITY_REVIEW.md`.
 - Notes are append-only for the browser API: no edit/delete endpoint.
 - Never include notes in any customer response.
 
