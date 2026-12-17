@@ -17,7 +17,7 @@ Therefore, the Admin Edge Function must not be implemented by directly querying 
 
 ## Required safe design
 
-Add narrowly scoped, SECURITY DEFINER SQL bridge functions in an exposed schema (normally `public`) that:
+The review-only SQL draft now contains narrowly scoped SECURITY DEFINER bridge functions in `public` that:
 1. Derive the actor only from `auth.uid()`.
 2. Check `private.is_active_admin()` inside every function.
 3. Return only the exact columns needed for a given operation.
@@ -26,7 +26,7 @@ Add narrowly scoped, SECURITY DEFINER SQL bridge functions in an exposed schema 
 6. Use a fixed safe `search_path`, fully qualified object names, and explicit EXECUTE grants.
 7. Reject unauthorized calls with SQLSTATE `42501`.
 
-Suggested functions to add to the review-only SQL draft:
+Functions now present in the review-only SQL draft:
 - `public.admin_list_customer_requests(...)`: validated status/category filters, bounded request-number prefix, stable keyset pagination, safe queue projection.
 - `public.admin_get_customer_request_detail(p_request_id uuid)`: request detail plus event history and internal notes, admin-only.
 - `public.admin_add_customer_request_note(p_request_id uuid, p_note text)`: derives admin ID from `auth.uid()`, checks request existence and active membership, inserts append-only note.
@@ -52,4 +52,4 @@ The current Admin API specification's phrase “use service-role client server-s
 
 ## Release boundary
 
-This is a source/design finding only. The proposed bridge functions are not yet added to the SQL draft, no SQL was executed, and no Edge Function was deployed. The production project and backup confirmation gates remain unresolved.
+This is a source/design update only. The three bridge RPCs are now present in the review-only SQL draft, alongside the pre-existing status-transition RPC. No SQL was executed, no Edge Function was deployed, and no disposable-project runtime test was performed. The production project and backup confirmation gates remain unresolved.
