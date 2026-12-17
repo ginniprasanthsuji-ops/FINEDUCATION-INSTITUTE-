@@ -47,6 +47,17 @@ Prefer two separately authorized functions rather than one function with mixed c
 - Use the caller-scoped Supabase client carrying the verified admin JWT to call the `public.admin_list_customer_requests`, `public.admin_get_customer_request_detail`, `public.admin_transition_customer_request`, and `public.admin_add_customer_request_note` SECURITY DEFINER RPCs. Each RPC independently checks `private.is_active_admin()` and derives the actor from `auth.uid()`.
 - Do not query `private.*` through PostgREST while `private` is not exposed. Do not use service-role RPC calls for these operations because they would not preserve the caller's `auth.uid()`.
 
+## 2E. Customer GET read routes — review-only source update
+
+The source draft at `docs/code-drafts/customer-requests-edge-function.ts` now has:
+- `GET` without `id`: own-request list, allow-listed projection, limit + 1 look-ahead, opaque base64url cursor.
+- `GET?id=<uuid>`: own-request detail and customer-safe status history RPC.
+- Both direct reads explicitly filter by the verified `auth.getUser(token)` user ID in addition to owner RLS. This is intentional because the review SQL policy also permits active admins to read the table; the customer API must not inherit that broader access when an admin token is accidentally used.
+- Existing `POST` create flow and UUID idempotency header remain intact.
+- CORS now permits GET, POST, OPTIONS.
+
+Static source checks passed for owner filters, safe projection, customer-safe history RPC, cursor validation, limit + 1 pagination, retained POST idempotency, and absence of service-role usage. These are source checks only; no TypeScript/Deno compile, SQL execution, deployed Edge Function, or browser/API runtime test has been performed.
+
 ## 2C. Admin SQL bridge RPCs — review-only draft
 
 The companion SQL draft now includes:
