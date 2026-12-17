@@ -292,7 +292,7 @@ section[id]{scroll-margin-top:118px}
 .brand-subtitle{font-size:10px;letter-spacing:2px;color:#dce5f0;font-weight:800}
 .header-profile-photo{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #e8bd69;background:#fff}
 .app-nav-wrap{background:#17375f;border-top:1px solid #ffffff20}
-.app-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:6px 0}
+.app-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:6px 0}
 .app-tab{position:relative;display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:48px;border-radius:11px;color:#edf2f8;font-size:12px;font-weight:700;text-decoration:none}
 .app-tab>span,.app-tab summary>span:first-child{font-size:18px;line-height:20px}
 .app-tab small{font-size:10px;white-space:nowrap}
@@ -397,7 +397,7 @@ footer{padding:18px 0 18px}
 .app-brand-row .brand>span:nth-child(3){grid-column:2;grid-row:2}
 .app-brand-row .brand-institute{position:absolute;left:51px;bottom:-1px;font-size:9px;letter-spacing:4px;color:#eaf3ff;font-weight:800}
 .app-nav-wrap{background:linear-gradient(180deg,#09274d 0%,#031a37 100%);border-top:1px solid #1f5b91;border-bottom:2px solid #0d5e9d;padding:7px 0 9px}
-.app-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;padding:0}
+.app-nav{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:0}
 .app-tab,.app-tab:visited{min-height:72px;padding:7px 3px 6px;border:1px solid #168de0;border-radius:17px;background:linear-gradient(155deg,#1265a7 0%,#073568 58%,#05254d 100%);box-shadow:inset 0 1px 0 #ffffff35,0 4px 10px #00142b70;color:#fff;text-decoration:none;transition:transform .16s ease,box-shadow .16s ease}
 .app-tab:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #ffffff55,0 7px 14px #00142b85}
 .app-tab .tab-icon{font-size:25px;line-height:27px;font-weight:800;color:#f4f8ff;text-shadow:0 1px 3px #001b3b}
@@ -526,6 +526,11 @@ footer{padding:18px 0 18px}
 .customer-kyc-note{margin-top:14px;padding:15px;border:1px dashed #9bb2ca;border-radius:12px;background:#f8fbff;color:#43566d;font-size:13px}
 @media(max-width:650px){.customer-desk-actions{grid-template-columns:1fr;gap:9px}.customer-desk-action{padding:13px}.customer-desk-fields{grid-template-columns:1fr}.customer-desk-form .desk-full{grid-column:auto}}
 
+
+/* Compact seven-item navigation on the single homepage */
+@media(max-width:760px){.app-nav{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:5px 0}.app-tab,.app-tab:visited{min-height:58px;padding:5px 0;border-radius:10px}.app-tab>span{font-size:17px;line-height:19px}.app-tab small{font-size:9px;letter-spacing:-.25px}}
+.footer-legal{margin:8px 0 0;color:#b9c5d4;font-size:11px}
+.customer-desk-note,.customer-kyc-note{font-size:11px;line-height:1.45;padding:9px 11px;margin-top:9px}
 </style>
 
 
@@ -560,7 +565,7 @@ footer{padding:18px 0 18px}
       <h1>Your Financial Journey,<br>Simplified.</h1>
       <p>Financial education, mutual fund information, loan assistance, tax support and practical business services — all in one place.</p>
       <div class="hero-actions">
-        <a class="btn primary" href="#services">Explore Services <span aria-hidden="true">→</span></a>
+        <a class="btn primary" href="#services">View Services <span aria-hidden="true">→</span></a>
         <a class="btn secondary" href="https://wa.me/917794097864?text=Hello%20FINEDUCATION%20INSTITUTE" target="_blank" rel="noopener noreferrer">Contact Us on WhatsApp</a>
       </div>
       <p class="hero-note">Clear information • Practical support • Responsible financial awareness</p>
@@ -623,12 +628,9 @@ footer{padding:18px 0 18px}
       </div>
       <button class="customer-desk-submit" type="submit">WhatsApp ద్వారా అభ్యర్థన పంపండి →</button>
       <p class="customer-desk-status" id="customerDeskStatus" role="status" aria-live="polite"></p>
-      <p class="customer-desk-note">గమనిక: ఈ దశలో ఫారం మీ WhatsAppలో సందేశాన్ని సిద్ధం చేస్తుంది; వెబ్‌సైట్‌లో డేటాబేస్ రికార్డు లేదా నిజమైన ఆర్డర్ ట్రాకింగ్ ఇంకా లేదు. సేవ ప్రారంభం, SIP మార్పులు లేదా ITR ఫైలింగ్ పూర్తయినట్లు ఈ ఫారం నిర్ధారించదు.</p>
+      <p class="customer-desk-note">ఈ ఫారం WhatsApp enquiry మాత్రమే; సేవ పూర్తయినట్లు లేదా ఆర్డర్ నమోదు అయినట్లు అర్థం కాదు.</p>
     </form>
-    <div class="customer-kyc-note">
-      <strong>🔒 Secure KYC Document Upload</strong><br>
-      OTP Login, private document storage మరియు Row Level Security అమలైన తర్వాత మాత్రమే KYC upload ప్రారంభిస్తాం. ఆటోమేటిక్ 1 MB compression కూడా ఆ సురక్షిత upload flowలో అమలు చేయబడుతుంది. అప్పటివరకు PAN, Aadhaar, bank statement లేదా ఇతర KYC పత్రాలను WhatsAppలో పంపవద్దు.
-    </div>
+    <p class="customer-kyc-note">🔒 KYC upload త్వరలో అందుబాటులో ఉంటుంది. సురక్షిత OTP login, private storage, access controls సిద్ధమైన తర్వాత మాత్రమే ప్రారంభిస్తాం. KYC పత్రాలను WhatsAppలో పంపవద్దు.</p>
   </div>
 </section>
 
@@ -686,7 +688,7 @@ footer{padding:18px 0 18px}
         <li>Read exchange announcements and the company's latest annual report.</li>
         <li>Consider risk, diversification and your own financial circumstances.</li>
       </ul>
-      <p class="small">FINEDUCATION INSTITUTE (AMFI ARN 277739) is not registered as a SEBI Research Analyst or Investment Adviser. This content is general education only—not a stock recommendation, research report, buy/sell call, target or stop-loss instruction.</p>
+      <p class="small">Stock-market content is for general education. ARN 277739 is an AMFI Mutual Fund Distributor registration, not a SEBI Research Analyst or Investment Adviser registration.</p>
     </div>
   </div>
 </section>
@@ -1074,7 +1076,7 @@ footer{padding:18px 0 18px}
     </div>
     <p style="margin:24px 0 0;border-top:1px solid #ffffff20;padding-top:16px">© <span id="year"></span> FINEDUCATION INSTITUTE. All rights reserved.</p>
   </div>
-<details class="legal-details" id="help"><summary>Legal information & disclaimers</summary><div class="legal-content"><p><strong>Important Disclaimer:</strong> This website provides general financial education and service information. It does not guarantee investment returns, loan approval, tax outcomes or insurance coverage. Mutual fund investments are subject to market risks. Regulated services will be provided only where the required registrations, qualifications and authorisations are held, or through appropriately authorised professionals. FINEDUCATION INSTITUTE is not an official website of any bank, AMC or government authority.</p><p>External websites are independently operated by their respective organisations. FINEDUCATION INSTITUTE does not represent these organisations unless an authorised relationship exists.</p></div></details>
+<p class="footer-legal">Mutual fund investments are subject to market risks. Please read all scheme-related documents carefully.</p>
 </footer>
 
 
@@ -1378,11 +1380,7 @@ loadMarketUpdates();
   <button class="sr-btn" id="srPdf">PDF / Print Proposal</button>
   <button class="sr-btn" id="srWhatsApp">WhatsApp Proposal</button>
 
-  <p class="sr-muted">
-    Disclaimer: SIP రాబడులు మార్కెట్ పరిస్థితులపై ఆధారపడతాయి.
-    లెక్కలు అంచనాలు మాత్రమే; లాభానికి హామీ కాదు.
-    ఈ ఫీచర్ మాత్రమే వ్యక్తిగత పెట్టుబడి సలహాగా పరిగణించరాదు.
-  </p>
+  <p class="sr-muted">SIP లెక్కలు అంచనాలు మాత్రమే; మార్కెట్ రాబడులు హామీ కావు.</p>
   <p>
     అధికారిక సమాచారం:
     <a href="https://www.amfiindia.com/research-information/other-data/mf-scheme-performance-details"
