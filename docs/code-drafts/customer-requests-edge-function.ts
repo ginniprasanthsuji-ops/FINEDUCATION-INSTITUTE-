@@ -148,7 +148,7 @@ Deno.serve(async (req: Request) => {
           status: 204,
           headers: {
             "Access-Control-Allow-Origin": allowedOrigin,
-            "Access-Control-Allow-Methods": "POST, OPTIONS",
+            "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
             "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type, idempotency-key",
             "Access-Control-Max-Age": "600",
             "Vary": "Origin",
@@ -274,7 +274,7 @@ Deno.serve(async (req: Request) => {
       const last = requests.length ? requests[requests.length - 1] : null;
       const nextCursor = hasMore && last
         ? btoa(JSON.stringify({ created_at: last.created_at, id: last.id }))
-            .replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "")
+            .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "")
         : null;
       return json({ requests, next_cursor: nextCursor }, 200, allowedOrigin);
     }
