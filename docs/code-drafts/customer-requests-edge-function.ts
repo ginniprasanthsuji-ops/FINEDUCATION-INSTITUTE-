@@ -56,7 +56,7 @@ function json(data: unknown, status: number, origin?: string) {
   });
   if (origin) {
     headers.set("Access-Control-Allow-Origin", origin);
-    headers.set("Access-Control-Allow-Methods", "POST, OPTIONS");
+    headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
     headers.set("Access-Control-Allow-Headers", "authorization, apikey, x-client-info, content-type, idempotency-key");
     headers.set("Access-Control-Max-Age", "600");
   }
@@ -156,31 +156,20 @@ Deno.serve(async (req: Request) => {
         })
       : json({ error: "origin_not_allowed" }, 403);
   }
-  if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405, allowedOrigin);
-  if (!(req.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) {
+  if (!["GET", "POST"].includes(req.method)) return json({ error: "method_not_allowed" }, 405, allowedOrigin);
+  const requestUrl = new URL(req.url);
+  if (requestUrl.search.length > 1200) return json({ error: "query_too_large" }, 414, allowedOrigin);
+  if (req.method === "POST" && !(req.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) {
     return json({ error: "content_type_must_be_json" }, 415, allowedOrigin);
   }
 
   const authHeader = req.headers.get("Authorization") ?? "";
   const tokenMatch = authHeader.match(/^Bearer\s+(.+)$/i);
   const idempotencyKey = req.headers.get("Idempotency-Key");
-  if (!tokenMatch || !isUuid(idempotencyKey)) {
-    return json({ error: "unauthenticated_or_missing_idempotency_key" }, 401, allowedOrigin);
+  if (!tokenMatch) return json({ error: "unauthenticated" }, 401, allowedOrigin);
+  if (req.method === "POST" && !isUuid(idempotencyKey)) {
+    return json({ error: "missing_or_invalid_idempotency_key" }, 422, allowedOrigin);
   }
-
-  const declaredLength = Number(req.headers.get("content-length") ?? "0");
-  if (declaredLength > MAX_BODY_BYTES) return json({ error: "payload_too_large" }, 413, allowedOrigin);
-  const bytes = new Uint8Array(await req.arrayBuffer());
-  if (bytes.byteLength > MAX_BODY_BYTES) return json({ error: "payload_too_large" }, 413, allowedOrigin);
-
-  let raw: unknown;
-  try {
-    raw = JSON.parse(new TextDecoder().decode(bytes));
-  } catch {
-    return json({ error: "invalid_json" }, 400, allowedOrigin);
-  }
-  const payload = validatePayload(raw);
-  if (!payload) return json({ error: "validation_error" }, 422, allowedOrigin);
 
   const url = Deno.env.get("SUPABASE_URL");
   const publishableMap = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
@@ -206,6 +195,100 @@ Deno.serve(async (req: Request) => {
   try {
     const { data: userResult, error: authError } = await supabase.auth.getUser(tokenMatch[1]);
     if (authError || !userResult.user) return json({ error: "unauthenticated" }, 401, allowedOrigin);
+
+    if (req.method === "GET") {
+      const requestId = requestUrl.searchParams.get("id");
+      if (requestId !== null) {
+        if (!isUuid(requestId)) return json({ error: "invalid_request_id" }, 422, allowedOrigin);
+        const { data: row, error: detailError } = await supabase
+          .from("customer_requests")
+          .select("id,request_number,category,subject,details,form_data,status,created_at,updated_at")
+          .eq("id", requestId)
+          .maybeSingle();
+        if (detailError) {
+          console.error("customer request detail query failed", { code: detailError.code });
+          return json({ error: "internal_error" }, 500, allowedOrigin);
+        }
+        if (!row) return json({ error: "not_found" }, 404, allowedOrigin);
+
+        const { data: history, error: historyError } = await supabase.rpc(
+          "get_my_customer_request_status_history",
+          { p_request_id: requestId },
+        );
+        if (historyError) {
+          if (historyError.code === "P0002") return json({ error: "not_found" }, 404, allowedOrigin);
+          console.error("customer request history RPC failed", { code: historyError.code });
+          return json({ error: "internal_error" }, 500, allowedOrigin);
+        }
+        return json({
+          request: row,
+          status_history: Array.isArray(history) ? history : [],
+        }, 200, allowedOrigin);
+      }
+
+      const limitRaw = requestUrl.searchParams.get("limit") ?? "20";
+      if (!/^(?:[1-9]|[1-4][0-9]|50)$/.test(limitRaw)) {
+        return json({ error: "invalid_page_limit" }, 422, allowedOrigin);
+      }
+      const limit = Number(limitRaw);
+      const cursorValue = requestUrl.searchParams.get("cursor");
+      let cursor: { created_at: string; id: string } | null = null;
+      if (cursorValue) {
+        if (cursorValue.length > 512 || !/^[A-Za-z0-9_-]+$/.test(cursorValue)) {
+          return json({ error: "invalid_page_cursor" }, 422, allowedOrigin);
+        }
+        try {
+          const normalized = cursorValue.replace(/-/g, "+").replace(/_/g, "/");
+          const decoded = JSON.parse(atob(normalized + "=".repeat((4 - normalized.length % 4) % 4)));
+          if (!decoded || typeof decoded !== "object" || Array.isArray(decoded) ||
+              Object.keys(decoded).sort().join(",") !== "created_at,id" ||
+              typeof decoded.created_at !== "string" || !Number.isFinite(Date.parse(decoded.created_at)) ||
+              !isUuid(decoded.id)) throw new Error("invalid_cursor");
+          cursor = { created_at: new Date(decoded.created_at).toISOString(), id: decoded.id };
+        } catch {
+          return json({ error: "invalid_page_cursor" }, 422, allowedOrigin);
+        }
+      }
+
+      let query = supabase
+        .from("customer_requests")
+        .select("id,request_number,category,subject,status,created_at,updated_at")
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .limit(limit + 1);
+      if (cursor) {
+        const filter = "created_at.lt." + cursor.created_at +
+          ",and(created_at.eq." + cursor.created_at + ",id.lt." + cursor.id + ")";
+        query = query.or(filter);
+      }
+      const { data: rows, error: listError } = await query;
+      if (listError) {
+        console.error("customer request list query failed", { code: listError.code });
+        return json({ error: "internal_error" }, 500, allowedOrigin);
+      }
+      const found = Array.isArray(rows) ? rows : [];
+      const hasMore = found.length > limit;
+      const requests = found.slice(0, limit);
+      const last = requests.length ? requests[requests.length - 1] : null;
+      const nextCursor = hasMore && last
+        ? btoa(JSON.stringify({ created_at: last.created_at, id: last.id }))
+            .replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "")
+        : null;
+      return json({ requests, next_cursor: nextCursor }, 200, allowedOrigin);
+    }
+
+    const declaredLength = Number(req.headers.get("content-length") ?? "0");
+    if (declaredLength > MAX_BODY_BYTES) return json({ error: "payload_too_large" }, 413, allowedOrigin);
+    const bytes = new Uint8Array(await req.arrayBuffer());
+    if (bytes.byteLength > MAX_BODY_BYTES) return json({ error: "payload_too_large" }, 413, allowedOrigin);
+    let raw: unknown;
+    try {
+      raw = JSON.parse(new TextDecoder().decode(bytes));
+    } catch {
+      return json({ error: "invalid_json" }, 400, allowedOrigin);
+    }
+    const payload = validatePayload(raw);
+    if (!payload) return json({ error: "validation_error" }, 422, allowedOrigin);
 
     const { data, error } = await supabase.rpc("create_customer_request", {
       p_idempotency_key: idempotencyKey,
