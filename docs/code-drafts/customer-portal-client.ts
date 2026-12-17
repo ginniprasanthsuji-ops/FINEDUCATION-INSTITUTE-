@@ -158,3 +158,125 @@ export async function signOutCustomer(supabase: SupabaseClient): Promise<void> {
   const { error } = await supabase.auth.signOut();
   if (error) throw new Error("Could not sign out. Please retry.");
 }
+
+
+export type CustomerRequestListItem = {
+  id: string;
+  request_number: string;
+  category: CustomerRequestCategory;
+  subject: string;
+  status: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CustomerRequestDetail = CustomerRequestListItem & {
+  details: string;
+  form_data: Record<string, string | number>;
+};
+
+export type CustomerRequestStatusEvent = {
+  event_type: string;
+  new_status: string | null;
+  created_at: string;
+};
+
+export type CustomerRequestPage = {
+  requests: CustomerRequestListItem[];
+  next_cursor: string | null;
+};
+
+export type CustomerRequestDetailResponse = {
+  request: CustomerRequestDetail;
+  status_history: CustomerRequestStatusEvent[];
+};
+
+type CustomerReadConfig = {
+  /** Exact deployed function URL, e.g. https://PROJECT.supabase.co/functions/v1/customer-requests */
+  functionUrl: string;
+  /** Supabase publishable/anon key only. Never pass a service-role key. */
+  publishableKey: string;
+};
+
+async function customerRead<T>(
+  supabase: SupabaseClient,
+  config: CustomerReadConfig,
+  query: URLSearchParams,
+): Promise<T> {
+  if (!/^https:\/\/[^\s]+\/functions\/v1\/customer-requests$/.test(config.functionUrl)) {
+    throw new Error("Customer request API URL is not configured correctly.");
+  }
+  if (!config.publishableKey.trim()) {
+    throw new Error("Customer request API key is not configured.");
+  }
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  const accessToken = sessionData.session?.access_token;
+  if (sessionError || !accessToken) throw new Error("Please sign in with OTP first.");
+
+  // Verify the session with Auth before using its access token for a protected read.
+  const { data: userData, error: userError } = await supabase.auth.getUser(accessToken);
+  if (userError || !userData.user) throw new Error("Your session is invalid. Please sign in again.");
+
+  const url = new URL(config.functionUrl);
+  url.search = query.toString();
+  const response = await fetch(url.toString(), {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      apikey: config.publishableKey,
+      Accept: "application/json",
+    },
+    cache: "no-store",
+  });
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch {
+    throw new Error("The request service returned an invalid response.");
+  }
+  if (!response.ok) {
+    const code = body && typeof body === "object" && "error" in body
+      ? String((body as { error: unknown }).error)
+      : "unknown_error";
+    if (response.status === 401) throw new Error("Please sign in again to view your requests.");
+    if (response.status === 404) throw new Error("The requested record was not found.");
+    if (response.status === 422) throw new Error("The request query is invalid.");
+    if (response.status === 429) throw new Error("Too many requests. Please wait and retry.");
+    throw new Error(`Could not load customer requests (${code}).`);
+  }
+  return body as T;
+}
+
+/** Lists only the signed-in customer's requests. Cursor is opaque; pass back unchanged. */
+export async function listCustomerRequests(
+  supabase: SupabaseClient,
+  config: CustomerReadConfig,
+  options: { limit?: number; cursor?: string | null } = {},
+): Promise<CustomerRequestPage> {
+  const limit = options.limit ?? 20;
+  if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+    throw new Error("Page size must be between 1 and 50.");
+  }
+  if (options.cursor && (options.cursor.length > 512 || !/^[A-Za-z0-9_-]+$/.test(options.cursor))) {
+    throw new Error("Invalid request page cursor.");
+  }
+  const query = new URLSearchParams({ limit: String(limit) });
+  if (options.cursor) query.set("cursor", options.cursor);
+  return customerRead<CustomerRequestPage>(supabase, config, query);
+}
+
+/** Reads one request; the Edge Function enforces ownership and returns safe status history. */
+export async function getCustomerRequestDetail(
+  supabase: SupabaseClient,
+  config: CustomerReadConfig,
+  requestId: string,
+): Promise<CustomerRequestDetailResponse> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) {
+    throw new Error("Invalid request ID.");
+  }
+  return customerRead<CustomerRequestDetailResponse>(
+    supabase,
+    config,
+    new URLSearchParams({ id: requestId }),
+  );
+}
